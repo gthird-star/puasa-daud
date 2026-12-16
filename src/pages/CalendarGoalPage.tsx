@@ -24,7 +24,7 @@ export const CalendarGoalPage: React.FC = () => {
   if (!goal) {
     return (
       <div className="space-y-6">
-        <div className="bg-white rounded-2xl p-12 border border-slate-100 shadow-sm text-center space-y-4 max-w-xl mx-auto mt-12">
+        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl p-12 border border-slate-100 shadow-sm text-center space-y-4 max-w-xl mx-auto mt-12">
           <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
             <CalendarIcon className="w-8 h-8" />
           </div>
@@ -69,7 +69,7 @@ export const CalendarGoalPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Goal Aktif</span>
           <h2 className="text-2xl font-bold text-slate-900 mt-2">{goal.title}</h2>
@@ -81,7 +81,7 @@ export const CalendarGoalPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-6">
+      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl p-6 border border-slate-100 shadow-sm space-y-6">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold text-slate-900">{monthNames[month]} {year}</h3>
           <div className="flex space-x-2">

@@ -46,7 +46,7 @@ export const AnalyticsSettingsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Analytics Section */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-6">
+      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl p-6 border border-slate-100 shadow-sm space-y-6">
         <div className="flex items-center space-x-2 border-b border-slate-100 pb-4">
           <TrendingUp className="w-5 h-5 text-emerald-600" />
           <h3 className="text-lg font-bold text-slate-900">Analisis & Statistik Goal Aktif</h3>
@@ -139,7 +139,7 @@ export const AnalyticsSettingsPage: React.FC = () => {
       </div>
 
       {/* Settings & Backup Section */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-6">
+      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl p-6 border border-slate-100 shadow-sm space-y-6">
         <div className="flex items-center space-x-2 border-b border-slate-100 pb-4">
           <Sliders className="w-5 h-5 text-emerald-600" />
           <h3 className="text-lg font-bold text-slate-900">Pengaturan & Cadangan Data</h3>

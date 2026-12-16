@@ -41,7 +41,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl p-6 border border-slate-100 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">{formatHijriString(hijri)}</span>
@@ -56,7 +56,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
       </div>
 
       {activeGoal ? (
-        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-4">
+        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl p-6 border border-slate-100 shadow-sm space-y-4">
           <h3 className="text-lg font-bold text-slate-900">Aksi & Pencatatan Hari Ini</h3>
           {dayStatus === 'SCHEDULED_FAST' && (
             <div className="space-y-4">
@@ -77,10 +77,10 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
           {(dayStatus === 'FORBIDDEN_SYARIAH' || dayStatus === 'RAMADAN_OBLIGATORY' || dayStatus === 'MANUAL_FORBIDDEN') && <div className="bg-slate-100 rounded-xl p-4 text-slate-700 text-sm"><p className="font-semibold">Hari Jeda Syariat / Terlarang Berpuasa</p><p className="mt-1">{dayStatus === 'RAMADAN_OBLIGATORY' ? 'Bulan Suci Ramadan, diwajibkan puasa wajib sebulan penuh.' : 'Hari Idulfitri / Tasyrik / Jeda Manual, diharamkan/dilarang berpuasa sunnah.'}</p></div>}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm text-center space-y-4"><p className="text-slate-600 font-medium">Belum ada Goal Puasa Daud yang aktif.</p><button onClick={onNavigateToCalendar} className="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5 py-3 rounded-xl transition-colors shadow-sm"><PlusCircle className="w-5 h-5" /><span>Buat Goal Baru Sekarang</span></button></div>
+        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl p-8 border border-slate-100 shadow-sm text-center space-y-4"><p className="text-slate-600 font-medium">Belum ada Goal Puasa Daud yang aktif.</p><button onClick={onNavigateToCalendar} className="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5 py-3 rounded-xl transition-colors shadow-sm"><PlusCircle className="w-5 h-5" /><span>Buat Goal Baru Sekarang</span></button></div>
       )}
 
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div onClick={() => setNiatOpen(!niatOpen)} className="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between cursor-pointer"><div className="flex items-center space-x-2 text-slate-900 font-bold"><BookOpen className="w-5 h-5 text-emerald-600" /><span>Panduan Niat & Doa Puasa Daud</span></div>{niatOpen ? <ChevronUp className="w-5 h-5 text-slate-500" /> : <ChevronDown className="w-5 h-5 text-slate-500" />}</div>
         {niatOpen && (
           <div className="p-6 space-y-6">
@@ -96,7 +96,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
 
       {showMissedModal && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-md:w-full max-w-md p-6 space-y-4 shadow-xl">
+          <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs rounded-2xl max-md:w-full max-w-md p-6 space-y-4 shadow-xl">
             <h3 className="text-lg font-bold text-slate-900">Catat Alasan Berhalangan</h3>
             <div className="space-y-2">{(['Sakit', 'Safar', 'Haid / Halangan', 'Lupa / Udzur Lain'] as MissedReason[]).map(reason => <label key={reason} className="flex items-center space-x-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50"><input type="radio" name="missedReason" checked={selectedReason === reason} onChange={() => setSelectedReason(reason)} className="text-emerald-600" /><span className="font-medium text-slate-800 text-sm">{reason}</span></label>)}</div>
             <textarea value={noteInput} onChange={e => setNoteInput(e.target.value)} placeholder="Catatan tambahan (opsional)..." className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" rows={2} />

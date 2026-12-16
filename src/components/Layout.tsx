@@ -9,7 +9,13 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, children }) => {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col pb-20 md:pb-0 md:pl-64">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col pb-20 md:pb-0 md:pl-64">
+      {/* Background Pattern Layer */}
+      <div 
+        className="fixed inset-0 -z-10 pointer-events-none opacity-55 dark:opacity-10 dark:invert bg-repeat bg-[length:360px_auto]"
+        style={{ backgroundImage: "url('/puasa-daud/bg-pattern.svg')" }}
+      />
+      
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 z-30">
         <div className="p-6 border-b border-slate-100 flex items-center space-x-3">
