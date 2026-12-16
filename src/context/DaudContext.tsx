@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { AppStorageState, AppSettings, GoalPlan, DailyLog, LogStatus, MissedReason } from '../types/daud';
 
 const STORAGE_KEY = 'puasa_daud_v1';
@@ -24,7 +24,24 @@ const defaultState: AppStorageState = {
   logs: {},
 };
 
-export function useDaudStore() {
+interface DaudContextType {
+  state: AppStorageState;
+  updateSettings: (newSettings: Partial<AppSettings>) => void;
+  createGoal: (goalData: Omit<GoalPlan, 'id' | 'isArchived'>) => void;
+  updateGoal: (updates: Partial<GoalPlan>) => void;
+  archiveActiveGoal: () => void;
+  logDayStatus: (date: string, status: LogStatus, reason?: MissedReason, note?: string) => void;
+  removeDayLog: (date: string) => void;
+  setCycleAnchorOverride: (date: string, type: 'FAST' | 'REST') => void;
+  removeCycleAnchorOverride: (date: string) => void;
+  toggleManualForbiddenDate: (date: string) => void;
+  exportDataJson: () => void;
+  importDataJson: (jsonString: string) => boolean;
+}
+
+const DaudContext = createContext<DaudContextType | undefined>(undefined);
+
+export const DaudProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AppStorageState>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -191,18 +208,32 @@ export function useDaudStore() {
     return false;
   }, []);
 
-  return {
-    state,
-    updateSettings,
-    createGoal,
-    updateGoal,
-    archiveActiveGoal,
-    logDayStatus,
-    removeDayLog,
-    setCycleAnchorOverride,
-    removeCycleAnchorOverride,
-    toggleManualForbiddenDate,
-    exportDataJson,
-    importDataJson,
-  };
-}
+  return (
+    <DaudContext.Provider
+      value={{
+        state,
+        updateSettings,
+        createGoal,
+        updateGoal,
+        archiveActiveGoal,
+        logDayStatus,
+        removeDayLog,
+        setCycleAnchorOverride,
+        removeCycleAnchorOverride,
+        toggleManualForbiddenDate,
+        exportDataJson,
+        importDataJson,
+      }}
+    >
+      {children}
+    </DaudContext.Provider>
+  );
+};
+
+export const useDaud = () => {
+  const context = useContext(DaudContext);
+  if (!context) {
+    throw new Error('useDaud must be used within a DaudProvider');
+  }
+  return context;
+};

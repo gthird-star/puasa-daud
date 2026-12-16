@@ -1,25 +1,14 @@
 import React, { useRef } from 'react';
-import type { AppStorageState, AppSettings } from '../types/daud';
+import { useDaud } from '../context/DaudContext';
 import { calculateAnalytics } from '../utils/analyticsEngine';
 import { toHijri } from '../utils/hijriUtils';
-import { Trophy, CheckCircle2, XCircle, TrendingUp, Calendar, Download, Upload, Sliders, Moon, Sun, ShieldAlert } from 'lucide-react';
+import { TrendingUp, Download, Upload, Sliders } from 'lucide-react';
 
-interface AnalyticsSettingsPageProps {
-  store: AppStorageState;
-  onUpdateSettings: (newSettings: Partial<AppSettings>) => void;
-  onExportJson: () => void;
-  onImportJson: (jsonString: string) => boolean;
-}
-
-export const AnalyticsSettingsPage: React.FC<AnalyticsSettingsPageProps> = ({
-  store,
-  onUpdateSettings,
-  onExportJson,
-  onImportJson,
-}) => {
-  const analytics = calculateAnalytics(store.activeGoal, store.logs, store.settings.hijriOffset);
+export const AnalyticsSettingsPage: React.FC = () => {
+  const { state, updateSettings, exportDataJson, importDataJson } = useDaud();
+  const analytics = calculateAnalytics(state.activeGoal, state.logs, state.settings.hijriOffset);
   const todayIso = new Date().toISOString().split('T')[0];
-  const todayHijri = toHijri(todayIso, store.settings.hijriOffset);
+  const todayHijri = toHijri(todayIso, state.settings.hijriOffset);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -30,13 +19,21 @@ export const AnalyticsSettingsPage: React.FC<AnalyticsSettingsPageProps> = ({
   ];
   const hijriString = `${todayHijri.day} ${months[todayHijri.month] || ''} ${todayHijri.year} H`;
 
+  // Stacked progress bar calculation
+  const totalTracked = analytics.completedCount + analytics.missedCount + analytics.restCount + analytics.syariahPauseCount + analytics.remainingScheduledCount;
+  const compPct = totalTracked > 0 ? (analytics.completedCount / totalTracked) * 100 : 0;
+  const missPct = totalTracked > 0 ? (analytics.missedCount / totalTracked) * 100 : 0;
+  const restPct = totalTracked > 0 ? (analytics.restCount / totalTracked) * 100 : 0;
+  const syariahPct = totalTracked > 0 ? (analytics.syariahPauseCount / totalTracked) * 100 : 0;
+  const remainPct = totalTracked > 0 ? (analytics.remainingScheduledCount / totalTracked) * 100 : 0;
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (event) => {
       const content = event.target?.result as string;
-      const success = onImportJson(content);
+      const success = importDataJson(content);
       if (success) {
         alert('Backup data berhasil diimpor!');
       } else {
@@ -55,7 +52,7 @@ export const AnalyticsSettingsPage: React.FC<AnalyticsSettingsPageProps> = ({
           <h3 className="text-lg font-bold text-slate-900">Analisis & Statistik Goal Aktif</h3>
         </div>
 
-        {store.activeGoal ? (
+        {state.activeGoal ? (
           <div className="space-y-6">
             {/* 4 Core Metrics Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -81,6 +78,25 @@ export const AnalyticsSettingsPage: React.FC<AnalyticsSettingsPageProps> = ({
                 <span className="text-xs font-semibold text-rose-700">Total Batal/Terlewat</span>
                 <p className="text-2xl font-bold text-rose-900">{analytics.missedCount}</p>
                 <span className="text-[10px] text-rose-600">Udzur / Terlewat</span>
+              </div>
+            </div>
+
+            {/* Visual Stacked Progress Bar */}
+            <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Distribusi Proporsi Hari</h4>
+              <div className="h-4 w-full bg-slate-200 rounded-full overflow-hidden flex shadow-inner">
+                {compPct > 0 && <div style={{ width: `${compPct}%` }} className="bg-emerald-600 h-full" title={`Selesai: ${analytics.completedCount} hari`} />}
+                {missPct > 0 && <div style={{ width: `${missPct}%` }} className="bg-rose-500 h-full" title={`Batal: ${analytics.missedCount} hari`} />}
+                {restPct > 0 && <div style={{ width: `${restPct}%` }} className="bg-amber-400 h-full" title={`Libur: ${analytics.restCount} hari`} />}
+                {syariahPct > 0 && <div style={{ width: `${syariahPct}%` }} className="bg-purple-500 h-full" title={`Jeda Syariat/Ramadan: ${analytics.syariahPauseCount} hari`} />}
+                {remainPct > 0 && <div style={{ width: `${remainPct}%` }} className="bg-slate-300 h-full" title={`Sisa Jadwal: ${analytics.remainingScheduledCount} hari`} />}
+              </div>
+              <div className="flex flex-wrap gap-4 text-xs text-slate-600 pt-1">
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-emerald-600 inline-block" /><span>Selesai ({analytics.completedCount})</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-rose-500 inline-block" /><span>Batal ({analytics.missedCount})</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-amber-400 inline-block" /><span>Libur ({analytics.restCount})</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-purple-500 inline-block" /><span>Jeda Syariat ({analytics.syariahPauseCount})</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-slate-300 inline-block" /><span>Sisa ({analytics.remainingScheduledCount})</span></span>
               </div>
             </div>
 
@@ -141,16 +157,16 @@ export const AnalyticsSettingsPage: React.FC<AnalyticsSettingsPageProps> = ({
 
             <div className="flex items-center space-x-3">
               <button
-                onClick={() => onUpdateSettings({ hijriOffset: Math.max(-2, store.settings.hijriOffset - 1) })}
+                onClick={() => updateSettings({ hijriOffset: Math.max(-2, state.settings.hijriOffset - 1) })}
                 className="w-10 h-10 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 shadow-sm hover:bg-slate-100"
               >
                 -
               </button>
               <span className="font-bold text-sm w-12 text-center text-slate-900">
-                {store.settings.hijriOffset > 0 ? `+${store.settings.hijriOffset}` : store.settings.hijriOffset} hari
+                {state.settings.hijriOffset > 0 ? `+${state.settings.hijriOffset}` : state.settings.hijriOffset} hari
               </span>
               <button
-                onClick={() => onUpdateSettings({ hijriOffset: Math.min(2, store.settings.hijriOffset + 1) })}
+                onClick={() => updateSettings({ hijriOffset: Math.min(2, state.settings.hijriOffset + 1) })}
                 className="w-10 h-10 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 shadow-sm hover:bg-slate-100"
               >
                 +
@@ -169,9 +185,9 @@ export const AnalyticsSettingsPage: React.FC<AnalyticsSettingsPageProps> = ({
               {(['light', 'dark', 'system'] as const).map(t => (
                 <button
                   key={t}
-                  onClick={() => onUpdateSettings({ theme: t })}
+                  onClick={() => updateSettings({ theme: t })}
                   className={`px-4 py-2 rounded-xl text-xs font-medium capitalize transition-all ${
-                    store.settings.theme === t
+                    state.settings.theme === t
                       ? 'bg-emerald-600 text-white shadow-sm'
                       : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
@@ -191,7 +207,7 @@ export const AnalyticsSettingsPage: React.FC<AnalyticsSettingsPageProps> = ({
 
             <div className="flex flex-col sm:flex-row gap-3">
               <button
-                onClick={onExportJson}
+                onClick={exportDataJson}
                 className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors shadow-sm"
               >
                 <Download className="w-4 h-4" />

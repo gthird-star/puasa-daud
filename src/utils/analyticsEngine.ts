@@ -32,7 +32,9 @@ export function calculateAnalytics(goal: GoalPlan | null, logs: Record<string, D
 
   const todayIso = new Date().toISOString().split('T')[0];
   const start = new Date(goal.startDate);
-  const end = goal.endDate ? new Date(goal.endDate) : new Date(); // If no end date, evaluate up to today
+  // Evaluate up to end date or today, whichever is later to catch past & current logs fully
+  const goalEnd = goal.endDate ? new Date(goal.endDate) : new Date();
+  const end = goalEnd > new Date() ? new Date() : goalEnd;
 
   let completedCount = 0;
   let missedCount = 0;
@@ -42,65 +44,50 @@ export function calculateAnalytics(goal: GoalPlan | null, logs: Record<string, D
   let syariahPauseCount = 0;
   let totalValidScheduledDays = 0;
 
-  // Streak tracking
   let currentStreak = 0;
   let bestStreak = 0;
-
-  // Day of week miss tracking
   const missedDaysOfWeekCount: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
 
   let curr = new Date(start);
-  while (curr <= end && curr.toISOString().split('T')[0] <= todayIso) {
+  while (curr <= goalEnd) {
     const iso = curr.toISOString().split('T')[0];
     const status = getDayStatus(iso, goal, hijriOffset);
     const log = logs[iso];
 
     if (status === 'SCHEDULED_FAST') {
-      totalValidScheduledDays++;
+      if (iso <= todayIso) {
+        totalValidScheduledDays++;
+      }
+
       if (log?.status === 'COMPLETED') {
         completedCount++;
         currentStreak++;
         if (currentStreak > bestStreak) bestStreak = currentStreak;
       } else if (log?.status === 'MISSED') {
         missedCount++;
-        currentStreak = 0; // reset streak on miss
+        currentStreak = 0;
         const reason = log.reason || 'Lupa / Udzur Lain';
         missedByReason[reason] = (missedByReason[reason] || 0) + 1;
 
         const dayOfWeek = new Date(iso).getDay();
         missedDaysOfWeekCount[dayOfWeek]++;
       } else {
-        // Scheduled fast but no log yet (future or today unlogged)
-        if (iso < todayIso) {
-          // Past unlogged counts as missed or unrecorded, let's count as missed for analytics or leave separate
+        if (iso > todayIso) {
+          remainingScheduledCount++;
         }
       }
     } else if (status === 'SCHEDULED_REST') {
-      restCount++;
+      if (iso <= todayIso) restCount++;
     } else {
-      syariahPauseCount++;
+      if (iso <= todayIso) syariahPauseCount++;
     }
 
     curr.setDate(curr.getDate() + 1);
   }
 
-  // Future scheduled fast count
-  let futureCurr = new Date(todayIso);
-  futureCurr.setDate(futureCurr.getDate() + 1);
-  const futureEnd = goal.endDate ? new Date(goal.endDate) : new Date(new Date().setMonth(new Date().getMonth() + 3));
-  while (futureCurr <= futureEnd) {
-    const iso = futureCurr.toISOString().split('T')[0];
-    const status = getDayStatus(iso, goal, hijriOffset);
-    if (status === 'SCHEDULED_FAST') {
-      remainingScheduledCount++;
-    }
-    futureCurr.setDate(futureCurr.getDate() + 1);
-  }
-
   const denominator = completedCount + missedCount;
   const successRate = denominator > 0 ? (completedCount / denominator) * 100 : 0;
 
-  // Find most missed day of week
   let maxMissed = 0;
   let worstDayIndex: number | null = null;
   Object.entries(missedDaysOfWeekCount).forEach(([dayIdx, count]) => {
