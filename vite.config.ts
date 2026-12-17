@@ -3,12 +3,12 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg', 'bg-pattern.svg'],
       manifest: {
         name: 'Puasa Daud',
         short_name: 'Puasa Daud',
@@ -37,5 +37,5 @@ export default defineConfig({
       }
     })
   ],
-  base: '/puasa-daud/',
-})
+  base: command === 'serve' ? '/' : '/puasa-daud/',
+}))
