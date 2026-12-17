@@ -1,4 +1,4 @@
-import { GoalPlan, DailyLog } from '../types/daud';
+import type { GoalPlan, DailyLog } from '../types/daud';
 import { getDayStatus } from '../utils/scheduleEngine';
 
 export interface AnalyticsResult {

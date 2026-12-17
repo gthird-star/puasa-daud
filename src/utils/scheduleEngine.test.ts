@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { getDayStatus } from './scheduleEngine';
-import { GoalPlan } from '../types/daud';
+import type { GoalPlan } from '../types/daud';
 
 describe('Schedule Engine', () => {
   const baseGoal: GoalPlan = {
