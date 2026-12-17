@@ -72,7 +72,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, childre
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="md:hidden bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 px-4 py-3 flex items-center justify-between">
+      <header className="md:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70 sticky top-0 z-50 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
             <Sun className="w-4 h-4" />
@@ -87,7 +87,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, childre
       </main>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-10 flex justify-around p-2">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/70 dark:border-slate-800/70 z-50 flex justify-around p-2">
         <button
           onClick={() => onTabChange('today')}
           className={`flex flex-col items-center py-1 px-3 rounded-lg text-xs font-medium transition-colors ${
