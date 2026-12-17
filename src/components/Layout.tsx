@@ -24,7 +24,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, childre
           </div>
           <div>
             <h1 className="font-bold text-lg text-slate-900 dark:text-slate-100 tracking-tight">Puasa Daud</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Ibadah Sunnah Konsisten</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Ibadah Sunnah Konsisten</p>
           </div>
         </div>
 
