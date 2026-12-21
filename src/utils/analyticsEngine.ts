@@ -79,6 +79,8 @@ export function calculateAnalytics(goal: GoalPlan | null, logs: Record<string, D
     } else if (status === 'SCHEDULED_REST') {
       if (iso <= todayIso) restCount++;
     } else {
+      // FORBIDDEN_SYARIAH, RAMADAN_OBLIGATORY, MANUAL_FORBIDDEN
+      // These do NOT break the streak. We just skip them in the streak calculation.
       if (iso <= todayIso) syariahPauseCount++;
     }
 

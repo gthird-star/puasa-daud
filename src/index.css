@@ -1,3 +1,41 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-main: #FAF8F5;
+    --surface: #FFFFFF;
+    --surface-border: #E6E1D6;
+    --primary: #3D5A45;
+    --primary-hover: #324B39;
+    --text-main: #2C2A27;
+    --text-muted: #8C857B;
+    --accent-terracotta: #B85D43;
+    --terracotta-bg: #F9EBE7;
+  }
+
+  .dark {
+    --bg-main: #141614;
+    --surface: #1E221E;
+    --surface-border: #2D332D;
+    --primary: #4A6B53;
+    --primary-hover: #577D62;
+    --text-main: #EFECE6;
+    --text-muted: #9E988F;
+    --accent-terracotta: #C96D53;
+    --terracotta-bg: #2B1D19;
+  }
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Ensure tabular-nums on all number elements */
+.tabular-nums, time, span.tabular-nums, p.tabular-nums, div.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

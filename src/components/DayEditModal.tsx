@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { AppStorageState, GoalPlan, MissedReason, LogStatus } from '../types/daud';
 import { getDayStatus } from '../utils/scheduleEngine';
 import { toHijri, getSyariahStatus } from '../utils/hijriUtils';
-import { X, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
+import { X, CheckCircle2, XCircle, RotateCcw, AlertTriangle } from 'lucide-react';
 
 interface DayEditModalProps {
   date: string;
@@ -43,6 +43,8 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({
   const [missedReason, setMissedReason] = useState<MissedReason>(log?.reason || 'Sakit');
   const [noteInput, setNoteInput] = useState(log?.note || '');
   const [showMissedForm, setShowMissedForm] = useState(false);
+  const [showShiftConfirm, setShowShiftConfirm] = useState(false);
+  const [targetShiftType, setTargetShiftType] = useState<'FAST' | 'REST'>('REST');
 
   const months = [
     '', 'Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 
@@ -51,31 +53,36 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({
   ];
   const hijriString = `${hijri.day} ${months[hijri.month] || ''} ${hijri.year} H`;
 
+  const handleInitiateShift = (type: 'FAST' | 'REST') => {
+    setTargetShiftType(type);
+    setShowShiftConfirm(true);
+  };
+
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div className="bg-earth-surface rounded-2xl max-w-md w-full p-6 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto border border-earth-border">
+        <div className="flex items-center justify-between border-b border-earth-border pb-4">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">{formattedDate}</h3>
-            <p className="text-xs text-emerald-600 font-semibold">{hijriString}</p>
+            <h3 className="text-lg font-bold text-earth-text">{formattedDate}</h3>
+            <p className="text-xs text-earth-primary font-semibold tabular-nums">{hijriString}</p>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 rounded-xl">
+          <button onClick={onClose} className="p-2 text-earth-muted hover:text-earth-text rounded-xl">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Status Badge */}
-        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-600">Status Saat Ini:</span>
-          <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+        <div className="p-3 bg-earth-bg rounded-xl border border-earth-border flex items-center justify-between">
+          <span className="text-xs font-semibold text-earth-muted">Status Saat Ini:</span>
+          <span className="text-xs font-bold px-3 py-1 rounded-full bg-earth-primary/10 text-earth-primary tabular-nums">
             {currentStatus}
           </span>
         </div>
 
         {/* Syariah Lock Check */}
         {(syariah === 'FORBIDDEN_SYARIAH' || syariah === 'RAMADAN_OBLIGATORY') ? (
-          <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-900 text-xs space-y-2">
-            <p className="font-bold">Hari Terkunci Syariat / Ramadan</p>
+          <div className="bg-earth-terracotta-bg border border-earth-terracotta/30 rounded-xl p-4 text-earth-text text-xs space-y-2">
+            <p className="font-bold flex items-center space-x-1.5"><AlertTriangle className="w-4 h-4 text-earth-terracotta" /><span>Hari Terkunci Syariat / Ramadan</span></p>
             <p>
               {syariah === 'RAMADAN_OBLIGATORY' 
                 ? 'Jatuh pada bulan suci Ramadan. Wajib berpuasa wajib sebulan penuh, tidak dapat diubah menjadi puasa sunnah Daud.' 
@@ -84,21 +91,21 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({
           </div>
         ) : (
           <div className="space-y-6">
-            {/* 1. Realisasi Pencatatan */}
+            {/* 1. Realisasi Pencatatan & Refleksi */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">1. Catat Realisasi Harian</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-earth-muted">1. Catat Realisasi & Refleksi Harian</h4>
               
               {log ? (
-                <div className="p-3 bg-slate-50 rounded-xl border flex items-center justify-between text-sm">
+                <div className="p-3 bg-earth-bg rounded-xl border border-earth-border flex items-center justify-between text-sm">
                   <div>
-                    <p className="font-semibold text-slate-800">
+                    <p className="font-semibold text-earth-text">
                       {log.status === 'COMPLETED' ? '✅ Selesai Puasa' : `❌ Berhalangan (${log.reason})`}
                     </p>
-                    {log.note && <p className="text-xs text-slate-500">{log.note}</p>}
+                    {log.note && <p className="text-xs text-earth-muted italic mt-0.5">"{log.note}"</p>}
                   </div>
                   <button
                     onClick={() => onRemoveLog(date)}
-                    className="text-xs text-rose-600 font-medium underline"
+                    className="text-xs text-earth-terracotta font-medium underline"
                   >
                     Hapus Log
                   </button>
@@ -106,49 +113,53 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({
               ) : (
                 <div className="flex gap-2">
                   <button
-                    onClick={() => onLogDay(date, 'COMPLETED')}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1 transition-colors"
+                    onClick={() => {
+                      const notePrompt = prompt('Catatan / Refleksi singkat (opsional):', noteInput) || undefined;
+                      onLogDay(date, 'COMPLETED', undefined, notePrompt);
+                    }}
+                    className="flex-1 bg-earth-primary hover:bg-earth-primary-hover text-white font-medium py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1 transition-colors shadow-2xs"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Puasa Selesai</span>
                   </button>
                   <button
                     onClick={() => setShowMissedForm(true)}
-                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1 transition-colors"
+                    className="flex-1 bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-medium py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1 transition-colors"
                   >
-                    <XCircle className="w-4 h-4 text-slate-500" />
+                    <XCircle className="w-4 h-4 text-earth-muted" />
                     <span>Berhalangan</span>
                   </button>
                 </div>
               )}
 
               {showMissedForm && (
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                  <p className="text-xs font-bold text-slate-700">Pilih Alasan Berhalangan:</p>
+                <div className="bg-earth-bg p-4 rounded-xl border border-earth-border space-y-3">
+                  <p className="text-xs font-bold text-earth-text">Pilih Alasan Berhalangan:</p>
                   <div className="space-y-2">
                     {(['Sakit', 'Safar', 'Haid / Halangan', 'Lupa / Udzur Lain'] as MissedReason[]).map(r => (
-                      <label key={r} className="flex items-center space-x-2 text-xs">
+                      <label key={r} className="flex items-center space-x-2 text-xs cursor-pointer">
                         <input
                           type="radio"
                           name="modalMissedReason"
                           checked={missedReason === r}
                           onChange={() => setMissedReason(r)}
+                          className="text-earth-primary focus:ring-earth-primary"
                         />
-                        <span className="text-slate-700">{r}</span>
+                        <span className="text-earth-text">{r}</span>
                       </label>
                     ))}
                   </div>
                   <input
                     type="text"
-                    placeholder="Catatan tambahan (opsional)..."
+                    placeholder="Catatan refleksi / alasan (opsional)..."
                     value={noteInput}
                     onChange={e => setNoteInput(e.target.value)}
-                    className="w-full border border-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full border border-earth-border bg-earth-surface rounded-lg p-2 text-xs focus:outline-none focus:ring-1 focus:ring-earth-primary text-earth-text"
                   />
                   <div className="flex space-x-2">
                     <button
                       onClick={() => setShowMissedForm(false)}
-                      className="flex-1 bg-slate-200 text-slate-700 py-1.5 rounded-lg text-xs font-medium"
+                      className="flex-1 bg-earth-surface border border-earth-border text-earth-text py-1.5 rounded-lg text-xs font-medium"
                     >
                       Batal
                     </button>
@@ -157,7 +168,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({
                         onLogDay(date, 'MISSED', missedReason, noteInput);
                         setShowMissedForm(false);
                       }}
-                      className="flex-1 bg-emerald-600 text-white py-1.5 rounded-lg text-xs font-medium"
+                      className="flex-1 bg-earth-primary text-white py-1.5 rounded-lg text-xs font-medium shadow-2xs"
                     >
                       Simpan
                     </button>
@@ -166,24 +177,24 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({
               )}
             </div>
 
-            {/* 2. Geser Siklus (Skenario B) */}
-            <div className="space-y-3 pt-2 border-t border-slate-100">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">2. Geser Siklus / Override Jadwal</h4>
-              <p className="text-xs text-slate-500">
-                Membalikkan status hari ini (Puasa ↔ Libur) dan menggeser seluruh pola selang-seling hari setelahnya.
+            {/* 2. Geser Siklus (Shift Cycle) dengan Modal Konfirmasi */}
+            <div className="space-y-3 pt-2 border-t border-earth-border">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-earth-muted">2. Geser Siklus (Shift Cycle)</h4>
+              <p className="text-xs text-earth-muted">
+                Membalikkan status hari ini dan menggeser seluruh pola selang-seling hari setelahnya.
               </p>
               
               <div className="flex gap-2">
                 <button
-                  onClick={() => onSetAnchorOverride(date, currentStatus === 'SCHEDULED_FAST' ? 'REST' : 'FAST')}
-                  className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-medium py-2.5 px-3 rounded-xl text-xs transition-colors shadow-sm"
+                  onClick={() => handleInitiateShift(currentStatus === 'SCHEDULED_FAST' ? 'REST' : 'FAST')}
+                  className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-medium py-2.5 px-3 rounded-xl text-xs transition-colors shadow-2xs"
                 >
                   Balikkan ke {currentStatus === 'SCHEDULED_FAST' ? 'Libur 🌙' : 'Puasa ☀️'}
                 </button>
                 {hasOverride && (
                   <button
                     onClick={() => onRemoveAnchorOverride(date)}
-                    className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 rounded-xl text-xs font-medium flex items-center space-x-1"
+                    className="bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text px-3 rounded-xl text-xs font-medium flex items-center space-x-1"
                     title="Reset Pergeseran"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -194,24 +205,63 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({
             </div>
 
             {/* 3. Tandai Jeda Syariat Manual */}
-            <div className="space-y-3 pt-2 border-t border-slate-100">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">3. Jeda / Libur Manual</h4>
-              <label className="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100">
+            <div className="space-y-3 pt-2 border-t border-earth-border">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-earth-muted">3. Jeda / Libur Manual</h4>
+              <label className="flex items-center space-x-3 p-3 bg-earth-bg rounded-xl border border-earth-border cursor-pointer hover:bg-earth-surface">
                 <input
                   type="checkbox"
                   checked={isManualForbidden}
                   onChange={() => onToggleManualForbidden(date)}
-                  className="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4"
+                  className="rounded text-earth-primary focus:ring-earth-primary w-4 h-4 bg-transparent border-earth-border"
                 />
                 <div className="text-xs">
-                  <span className="font-semibold text-slate-800 block">Jadikan Jeda / Libur Manual</span>
-                  <span className="text-slate-500">Mengeluarkan tanggal ini dari siklus puasa Daud tanpa menggeser urutan berikutnya.</span>
+                  <span className="font-semibold text-earth-text block">Jadikan Jeda / Libur Manual</span>
+                  <span className="text-earth-muted">Mengeluarkan tanggal ini dari siklus puasa Daud tanpa menggeser urutan berikutnya.</span>
                 </div>
               </label>
             </div>
           </div>
         )}
       </div>
+
+      {/* Confirmation Modal for Shift Cycle */}
+      {showShiftConfirm && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-60 flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-earth-surface rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-earth-border animate-in zoom-in-95 duration-200">
+            <h4 className="font-bold text-earth-text text-base flex items-center space-x-2">
+              <AlertTriangle className="w-5 h-5 text-amber-600" />
+              <span>Konfirmasi Pergeseran Siklus</span>
+            </h4>
+            <div className="text-xs space-y-2 text-earth-muted leading-relaxed">
+              <p>
+                Jadwal puasa berikutnya akan bergeser menyesuaikan perubahan pada tanggal <strong className="text-earth-text tabular-nums">{formattedDate}</strong> menjadi <strong className="text-earth-text">{targetShiftType === 'FAST' ? 'Puasa ☀️' : 'Libur 🌙'}</strong>.
+              </p>
+              <div className="bg-earth-bg p-3 rounded-xl border border-earth-border text-earth-text space-y-1">
+                <p className="font-semibold">Aturan Syariah:</p>
+                <p>Hari haram (1 Syawal & 10–13 Zulhijjah) serta bulan Ramadan tetap otomatis dilewati tanpa merusak urutan.</p>
+              </div>
+            </div>
+            <div className="flex space-x-3 pt-2">
+              <button
+                onClick={() => setShowShiftConfirm(false)}
+                className="flex-1 bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-medium py-2.5 rounded-xl text-xs transition-all"
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => {
+                  onSetAnchorOverride(date, targetShiftType);
+                  setShowShiftConfirm(false);
+                  onClose();
+                }}
+                className="flex-1 bg-earth-primary hover:bg-earth-primary-hover text-white font-medium py-2.5 rounded-xl text-xs shadow-2xs transition-all"
+              >
+                Terapkan Pergeseran
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

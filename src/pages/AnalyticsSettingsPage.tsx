@@ -43,131 +43,169 @@ export const AnalyticsSettingsPage: React.FC = () => {
     reader.readAsText(file);
   };
 
+  const backupStatus = useMemo(() => {
+    if (!state.settings.lastBackupAt) return 'Belum pernah dicadangkan';
+    const date = new Date(state.settings.lastBackupAt);
+    return `Terakhir dicadangkan: ${date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  }, [state.settings.lastBackupAt]);
+
+  const showBackupReminder = useMemo(() => {
+    const logCount = Object.keys(state.logs).length;
+    if (logCount < 3) return false;
+    if (!state.settings.lastBackupAt) return true;
+    
+    const lastBackup = new Date(state.settings.lastBackupAt).getTime();
+    const now = new Date().getTime();
+    const daysSinceLastBackup = (now - lastBackup) / (1000 * 60 * 60 * 24);
+    
+    return daysSinceLastBackup >= 14;
+  }, [state.logs, state.settings.lastBackupAt]);
+
   return (
     <div className="space-y-6">
+      {showBackupReminder && (
+        <div className="bg-earth-terracotta-bg border border-earth-terracotta/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="flex items-center space-x-3 text-earth-text">
+            <Download className="w-5 h-5 text-earth-terracotta shrink-0" />
+            <p className="text-xs font-medium leading-relaxed">
+              Data Anda berharga. Sudah cukup lama sejak cadangan terakhir Anda dibuat. Amankan riwayat ibadah Anda sekarang.
+            </p>
+          </div>
+          <button 
+            onClick={exportDataJson}
+            className="whitespace-nowrap bg-earth-terracotta text-white text-xs font-bold px-4 py-2 rounded-xl shadow-2xs hover:bg-earth-terracotta/90 transition-all active:scale-[0.98]"
+          >
+            Backup Sekarang
+          </button>
+        </div>
+      )}
+
       {/* Analytics Section */}
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs rounded-2xl p-6 border border-slate-200/60 dark:border-slate-800/60 shadow-sm space-y-6">
-        <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-slate-800 pb-4">
-          <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Analisis & Statistik Goal Aktif</h3>
+      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-6 border border-earth-border shadow-2xs space-y-6">
+        <div className="flex items-center space-x-2 border-b border-earth-border pb-4">
+          <TrendingUp className="w-5 h-5 text-earth-primary" />
+          <h3 className="text-lg font-bold text-earth-text">Analisis & Statistik Goal Aktif</h3>
         </div>
 
         {state.activeGoal ? (
           <div className="space-y-6">
             {/* 4 Core Metrics Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 p-4 rounded-2xl space-y-1">
-                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Tingkat Keberhasilan</span>
-                <p className="text-2xl font-bold text-emerald-900 dark:text-emerald-100 tabular-nums">{analytics.successRate.toFixed(1)}%</p>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-500">Dari hari yang tercatat</span>
+              <div className="bg-earth-primary/10 border border-earth-primary/20 p-4 rounded-2xl space-y-1 relative group">
+                <span className="text-xs font-semibold text-earth-primary">Tingkat Keberhasilan</span>
+                <p className="text-2xl font-bold text-earth-text tabular-nums">{analytics.successRate.toFixed(1)}%</p>
+                <span className="text-[10px] text-earth-muted">Dari hari yang tercatat</span>
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl space-y-1">
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Progres Selesai</span>
-                <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">{analytics.completedCount} <span className="text-sm font-normal text-slate-500 dark:text-slate-400">hari</span></p>
-                <span className="text-[10px] text-slate-500 dark:text-slate-500">Puasa Daud ditunaikan</span>
+              <div className="bg-earth-bg border border-earth-border p-4 rounded-2xl space-y-1">
+                <span className="text-xs font-semibold text-earth-muted">Progres Selesai</span>
+                <p className="text-2xl font-bold text-earth-text tabular-nums">{analytics.completedCount} <span className="text-sm font-normal text-earth-muted">hari</span></p>
+                <span className="text-[10px] text-earth-muted">Puasa Daud ditunaikan</span>
               </div>
 
-              <div className="bg-amber-50/50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/50 p-4 rounded-2xl space-y-1">
+              <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-2xl space-y-1 relative group">
                 <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">Best Streak</span>
-                <p className="text-2xl font-bold text-amber-900 dark:text-amber-100 tabular-nums">{analytics.bestStreak} <span className="text-sm font-normal text-amber-600 dark:text-amber-500">hari</span></p>
-                <span className="text-[10px] text-amber-600 dark:text-amber-500">Konsistensi beruntun</span>
+                <p className="text-2xl font-bold text-earth-text tabular-nums">{analytics.bestStreak} <span className="text-sm font-normal text-amber-600 dark:text-amber-500">hari</span></p>
+                <span className="text-[10px] text-amber-600 dark:text-amber-500">Rangkaian tanpa putus</span>
+                <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-earth-text text-white text-[9px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                  Ramadan & Tasyrik tidak memutus streak
+                </div>
               </div>
 
-              <div className="bg-rose-50/50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/50 p-4 rounded-2xl space-y-1">
-                <span className="text-xs font-semibold text-rose-700 dark:text-rose-400">Total Batal/Terlewat</span>
-                <p className="text-2xl font-bold text-rose-900 dark:text-slate-100 tabular-nums">{analytics.missedCount}</p>
-                <span className="text-[10px] text-rose-600 dark:text-rose-500">Udzur / Terlewat</span>
+              <div className="bg-earth-terracotta-bg border border-earth-terracotta/20 p-4 rounded-2xl space-y-1">
+                <span className="text-xs font-semibold text-earth-terracotta">Total Batal/Terlewat</span>
+                <p className="text-2xl font-bold text-earth-text tabular-nums">{analytics.missedCount}</p>
+                <span className="text-[10px] text-earth-terracotta opacity-85">Udzur / Terlewat</span>
               </div>
             </div>
 
             {/* Visual Stacked Progress Bar */}
-            <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Distribusi Proporsi Hari</h4>
-              <div className="h-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex shadow-inner">
-                {compPct > 0 && <div style={{ width: `${compPct}%` }} className="bg-emerald-600 h-full" title={`Selesai: ${analytics.completedCount} hari`} />}
-                {missPct > 0 && <div style={{ width: `${missPct}%` }} className="bg-rose-500 h-full" title={`Batal: ${analytics.missedCount} hari`} />}
-                {restPct > 0 && <div style={{ width: `${restPct}%` }} className="bg-amber-400 h-full" title={`Libur: ${analytics.restCount} hari`} />}
+            <div className="bg-earth-bg border border-earth-border p-4 rounded-2xl space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-earth-muted">Distribusi Proporsi Hari</h4>
+              <div className="h-4 w-full bg-earth-surface rounded-full overflow-hidden flex shadow-inner border border-earth-border">
+                {compPct > 0 && <div style={{ width: `${compPct}%` }} className="bg-earth-primary h-full" title={`Selesai: ${analytics.completedCount} hari`} />}
+                {missPct > 0 && <div style={{ width: `${missPct}%` }} className="bg-earth-terracotta h-full" title={`Batal: ${analytics.missedCount} hari`} />}
+                {restPct > 0 && <div style={{ width: `${restPct}%` }} className="bg-amber-500 h-full" title={`Libur: ${analytics.restCount} hari`} />}
                 {syariahPct > 0 && <div style={{ width: `${syariahPct}%` }} className="bg-purple-500 h-full" title={`Jeda Syariat/Ramadan: ${analytics.syariahPauseCount} hari`} />}
-                {remainPct > 0 && <div style={{ width: `${remainPct}%` }} className="bg-slate-300 dark:bg-slate-600 h-full" title={`Sisa Jadwal: ${analytics.remainingScheduledCount} hari`} />}
+                {remainPct > 0 && <div style={{ width: `${remainPct}%` }} className="bg-earth-border h-full" title={`Sisa Jadwal: ${analytics.remainingScheduledCount} hari`} />}
               </div>
-              <div className="flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-400 pt-1">
-                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-emerald-600 inline-block" /><span>Selesai ({analytics.completedCount})</span></span>
-                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-rose-500 inline-block" /><span>Batal ({analytics.missedCount})</span></span>
-                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-amber-400 inline-block" /><span>Libur ({analytics.restCount})</span></span>
+              <div className="flex flex-wrap gap-4 text-xs text-earth-muted pt-1">
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-earth-primary inline-block" /><span>Selesai ({analytics.completedCount})</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-earth-terracotta inline-block" /><span>Batal ({analytics.missedCount})</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-amber-500 inline-block" /><span>Libur ({analytics.restCount})</span></span>
                 <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-purple-500 inline-block" /><span>Jeda Syariat ({analytics.syariahPauseCount})</span></span>
-                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600 inline-block" /><span>Sisa ({analytics.remainingScheduledCount})</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-3 h-3 rounded-full bg-earth-border inline-block" /><span>Sisa ({analytics.remainingScheduledCount})</span></span>
               </div>
             </div>
 
             {/* Insights Card */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rincian Alasan Batal</h4>
+              <div className="bg-earth-bg border border-earth-border p-4 rounded-2xl space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-earth-muted">Rincian Alasan Batal</h4>
                 {Object.keys(analytics.missedByReason).length > 0 ? (
                   <div className="space-y-1.5 text-xs">
                     {Object.entries(analytics.missedByReason).map(([reason, count]) => (
-                      <div key={reason} className="flex justify-between items-center bg-white dark:bg-slate-800 p-2 rounded-xl border border-slate-100 dark:border-slate-700">
-                        <span className="font-medium text-slate-700 dark:text-slate-300">{reason}</span>
-                        <span className="font-bold text-rose-600 dark:text-rose-400 tabular-nums">{count}x</span>
+                      <div key={reason} className="flex justify-between items-center bg-earth-surface p-2 rounded-xl border border-earth-border">
+                        <span className="font-medium text-earth-text">{reason}</span>
+                        <span className="font-bold text-earth-terracotta tabular-nums">{count}x</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 dark:text-slate-500 italic">Belum ada hari yang tercatat batal/terlewat.</p>
+                  <p className="text-xs text-earth-muted italic">Belum ada hari yang tercatat batal/terlewat.</p>
                 )}
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Insight Jadwal & Kebiasaan</h4>
-                <div className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
-                  <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700 flex justify-between">
+              <div className="bg-earth-bg border border-earth-border p-4 rounded-2xl space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-earth-muted">Insight Jadwal & Kebiasaan</h4>
+                <div className="space-y-2 text-xs text-earth-text">
+                  <div className="bg-earth-surface p-2.5 rounded-xl border border-earth-border flex justify-between">
                     <span>Hari Terbanyak Terlewat:</span>
-                    <span className="font-bold text-slate-900 dark:text-slate-100">{analytics.mostMissedDayOfWeek || 'Belum ada data'}</span>
+                    <span className="font-bold text-earth-text">{analytics.mostMissedDayOfWeek || 'Belum ada data'}</span>
                   </div>
-                  <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700 flex justify-between">
+                  <div className="bg-earth-surface p-2.5 rounded-xl border border-earth-border flex justify-between">
                     <span>Sisa Jadwal Puasa Mendatang:</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{analytics.remainingScheduledCount} hari</span>
+                    <span className="font-bold text-earth-primary tabular-nums">{analytics.remainingScheduledCount} hari</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-slate-500 dark:text-slate-500 italic">Tidak ada goal aktif untuk dianalisis.</p>
+          <p className="text-sm text-earth-muted italic">Tidak ada goal aktif untuk dianalisis.</p>
         )}
       </div>
 
       {/* Settings & Backup Section */}
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs rounded-2xl p-6 border border-slate-200/60 dark:border-slate-800/60 shadow-sm space-y-6">
-        <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-slate-800 pb-4">
-          <Sliders className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Pengaturan & Cadangan Data</h3>
+      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-6 border border-earth-border shadow-2xs space-y-6">
+        <div className="flex items-center space-x-2 border-b border-earth-border pb-4">
+          <Sliders className="w-5 h-5 text-earth-primary" />
+          <h3 className="text-lg font-bold text-earth-text">Pengaturan & Cadangan Data</h3>
         </div>
 
         <div className="space-y-6">
           {/* Hijri Offset Stepper */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-700">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-earth-bg rounded-2xl border border-earth-border">
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">Koreksi Kalender Hijriah (Offset)</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                Pratinjau Hijriah hari ini: <span className="font-bold text-emerald-700 dark:text-emerald-400">{hijriString}</span>
+              <h4 className="text-sm font-bold text-earth-text">Koreksi Kalender Hijriah (Offset)</h4>
+              <p className="text-xs text-earth-muted mt-0.5 tabular-nums">
+                Pratinjau Hijriah hari ini: <span className="font-bold text-earth-primary">{hijriString}</span>
               </p>
             </div>
 
             <div className="flex items-center space-x-3">
               <button
                 onClick={() => updateSettings({ hijriOffset: Math.max(-2, state.settings.hijriOffset - 1) })}
-                className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-slate-700 dark:text-slate-300 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-all duration-200 active:scale-[0.9]"
+                className="w-10 h-10 rounded-xl bg-earth-surface border border-earth-border font-bold text-earth-text shadow-2xs hover:bg-earth-bg transition-all duration-200 active:scale-[0.9]"
               >
                 -
               </button>
-              <span className="font-bold text-sm w-12 text-center text-slate-900 dark:text-slate-100 tabular-nums">
+              <span className="font-bold text-sm w-12 text-center text-earth-text tabular-nums">
                 {state.settings.hijriOffset > 0 ? `+${state.settings.hijriOffset}` : state.settings.hijriOffset} hari
               </span>
               <button
                 onClick={() => updateSettings({ hijriOffset: Math.min(2, state.settings.hijriOffset + 1) })}
-                className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-slate-700 dark:text-slate-300 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-all duration-200 active:scale-[0.9]"
+                className="w-10 h-10 rounded-xl bg-earth-surface border border-earth-border font-bold text-earth-text shadow-2xs hover:bg-earth-bg transition-all duration-200 active:scale-[0.9]"
               >
                 +
               </button>
@@ -175,10 +213,10 @@ export const AnalyticsSettingsPage: React.FC = () => {
           </div>
 
           {/* Theme Settings */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-700">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-earth-bg rounded-2xl border border-earth-border">
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">Mode Tampilan Tema</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih preferensi tampilan antarmuka aplikasi.</p>
+              <h4 className="text-sm font-bold text-earth-text">Mode Tampilan Tema</h4>
+              <p className="text-xs text-earth-muted mt-0.5">Pilih preferensi tampilan antarmuka aplikasi.</p>
             </div>
 
             <div className="flex gap-2">
@@ -188,8 +226,8 @@ export const AnalyticsSettingsPage: React.FC = () => {
                   onClick={() => updateSettings({ theme: t })}
                   className={`px-4 py-2 rounded-xl text-xs font-medium capitalize transition-all duration-200 active:scale-[0.95] ${
                     state.settings.theme === t
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      ? 'bg-earth-primary text-white shadow-2xs'
+                      : 'bg-earth-surface border border-earth-border text-earth-text hover:bg-earth-bg'
                   }`}
                 >
                   {t}
@@ -199,23 +237,28 @@ export const AnalyticsSettingsPage: React.FC = () => {
           </div>
 
           {/* Export / Import Backup */}
-          <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+          <div className="p-4 bg-earth-bg rounded-2xl border border-earth-border space-y-4">
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">Cadangan & Pemulihan Data (JSON)</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ekspor seluruh riwayat log dan goal Anda atau pulihkan dari file cadangan.</p>
+              <h4 className="text-sm font-bold text-earth-text">Cadangan & Pemulihan Data (JSON)</h4>
+              <div className="flex items-center justify-between mt-0.5">
+                <p className="text-xs text-earth-muted">Ekspor seluruh riwayat log dan goal Anda atau pulihkan dari file cadangan.</p>
+                <span className="text-[10px] font-medium text-earth-primary bg-earth-primary/10 px-2 py-0.5 rounded-full tabular-nums whitespace-nowrap ml-2">
+                  {backupStatus}
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={exportDataJson}
-                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all duration-200 active:scale-[0.98] shadow-sm"
+                className="flex-1 bg-earth-primary hover:bg-earth-primary-hover text-white font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all duration-200 active:scale-[0.98] shadow-2xs"
               >
                 <Download className="w-4 h-4" />
                 <span>Export Backup (.json)</span>
               </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-1 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all duration-200 active:scale-[0.98] shadow-sm"
+                className="flex-1 bg-earth-surface hover:bg-earth-bg border border-earth-border text-earth-text font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all duration-200 active:scale-[0.98] shadow-2xs"
               >
                 <Upload className="w-4 h-4" />
                 <span>Import Backup (.json)</span>

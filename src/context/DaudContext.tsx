@@ -193,7 +193,10 @@ export const DaudProvider: React.FC<{ children: React.ReactNode }> = ({ children
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
-  }, [state]);
+    
+    // Save backup timestamp
+    updateSettings({ lastBackupAt: new Date().toISOString() });
+  }, [state, updateSettings]);
 
   const importDataJson = useCallback((jsonString: string): boolean => {
     try {

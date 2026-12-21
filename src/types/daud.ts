@@ -1,6 +1,7 @@
 export interface AppSettings {
   hijriOffset: number;
   theme: 'light' | 'dark' | 'system';
+  lastBackupAt?: string;
 }
 
 export interface GoalPlan {
