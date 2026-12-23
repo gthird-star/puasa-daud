@@ -94,22 +94,22 @@ export const CalendarGoalPage: React.FC = () => {
         </div>
 
         {/* Legend Bar */}
-        <div className="flex flex-wrap items-center gap-3 pt-1 pb-3 border-b border-earth-border text-[11px] text-earth-muted">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 pb-3 border-b border-earth-border text-[10px] md:text-[11px] text-earth-muted font-medium">
           <div className="flex items-center space-x-1.5">
-            <div className="w-3 h-3 rounded-full bg-earth-primary" />
-            <span>Selesai Puasa</span>
+            <div className="w-2.5 h-2.5 rounded-full bg-earth-primary" />
+            <span>Selesai</span>
           </div>
           <div className="flex items-center space-x-1.5">
-            <div className="w-3 h-3 rounded-full border border-dashed border-earth-primary bg-earth-primary/10" />
-            <span>Jadwal Puasa</span>
+            <div className="w-2.5 h-2.5 rounded-full border border-dashed border-earth-primary bg-earth-primary/10" />
+            <span>Jadwal</span>
           </div>
           <div className="flex items-center space-x-1.5">
-            <div className="w-3 h-3 rounded-full bg-earth-terracotta-bg border border-earth-terracotta/40" />
-            <span>Hari Haram / Jeda</span>
+            <div className="w-2.5 h-2.5 rounded-full bg-earth-terracotta-bg border border-earth-terracotta/40" />
+            <span>Haram</span>
           </div>
           <div className="flex items-center space-x-1.5">
-            <div className="w-3 h-3 rounded-full bg-earth-bg border border-earth-border" />
-            <span>Libur / Biasa</span>
+            <div className="w-2.5 h-2.5 rounded-full bg-earth-bg border border-earth-border" />
+            <span>Libur</span>
           </div>
         </div>
 
@@ -136,7 +136,7 @@ export const CalendarGoalPage: React.FC = () => {
               if (log.status === 'COMPLETED') { 
                 bgStyle = 'bg-earth-primary border-earth-primary text-white shadow-2xs'; 
                 statusLabel = 'Selesai'; 
-                shapeClass = 'ring-2 ring-earth-primary/30';
+                shapeClass = 'ring-1 ring-emerald-800/20';
               } else if (log.status === 'MISSED') { 
                 bgStyle = 'bg-earth-terracotta-bg border-earth-terracotta/30 text-earth-text'; 
                 statusLabel = 'Batal'; 
@@ -150,7 +150,7 @@ export const CalendarGoalPage: React.FC = () => {
                 statusLabel = 'Libur'; 
               } else { 
                 bgStyle = 'bg-earth-terracotta-bg border-earth-terracotta/30 text-earth-text'; 
-                statusLabel = status === 'RAMADAN_OBLIGATORY' ? 'Ramadan' : 'Jeda Syariat'; 
+                statusLabel = status === 'RAMADAN_OBLIGATORY' ? 'Ramadan' : 'Haram'; 
               }
             }
 
@@ -159,15 +159,15 @@ export const CalendarGoalPage: React.FC = () => {
             }
 
             return (
-              <div key={dateStr} onClick={() => setSelectedDateForModal(dateStr)} className={`min-h-[44px] h-16 md:h-24 p-1 md:p-2 rounded-lg md:rounded-xl border flex flex-col justify-between cursor-pointer transition-all duration-200 active:scale-[0.98] relative overflow-hidden ${bgStyle} ${shapeClass}`}>
+              <div key={dateStr} onClick={() => setSelectedDateForModal(dateStr)} className={`min-h-[48px] h-20 md:h-24 p-1.5 md:p-2.5 rounded-lg md:rounded-xl border flex flex-col justify-between cursor-pointer transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 relative overflow-hidden ${bgStyle} ${shapeClass}`}>
                 <div className="flex justify-between items-start">
-                  <span className={`font-bold text-xs md:text-sm tabular-nums ${isToday ? 'bg-emerald-700 text-white rounded-full w-5 h-5 md:w-6 md:h-6 flex items-center justify-center -m-0.5 md:-m-1 shadow-sm' : ''}`}>{dayNum}</span>
+                  <span className={`font-bold text-xs md:text-sm tabular-nums ${isToday ? 'bg-emerald-700 text-white rounded-full w-5 h-5 md:w-6 md:h-6 flex items-center justify-center -ml-0.5 -mt-0.5 md:-ml-1 md:-mt-1 shadow-sm' : ''}`}>{dayNum}</span>
                   <div className="flex items-center space-x-1">
-                    {log?.note && <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-current opacity-60" title="Ada catatan" />}
-                    <span className="text-[8px] md:text-[10px] opacity-80 font-medium tabular-nums">{hijri.day}</span>
+                    {log?.note && <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-amber-500 shadow-xs" title="Ada catatan" />}
+                    <span className={`text-[8px] md:text-[10px] tabular-nums font-semibold ${log?.status === 'COMPLETED' ? 'text-white/80' : 'text-earth-muted/80'}`}>{hijri.day}</span>
                   </div>
                 </div>
-                <div className="space-y-0.5"><span className="text-[7px] md:text-[10px] block font-semibold truncate leading-tight">{statusLabel}</span>{hasOverride && <span className="absolute bottom-1 right-1 w-1 h-1 md:w-2 md:h-2 rounded-full bg-amber-500" />}</div>
+                <div className="mt-auto"><span className="text-[7px] md:text-[10px] block font-bold uppercase tracking-wider truncate leading-tight opacity-90">{statusLabel}</span>{hasOverride && <span className="absolute bottom-1 right-1 w-1 h-1 md:w-2 md:h-2 rounded-full bg-amber-500" />}</div>
               </div>
             );
           })}
