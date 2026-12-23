@@ -6,7 +6,7 @@ import { GoalFormModal } from '../components/GoalFormModal';
 import { DayEditModal } from '../components/DayEditModal';
 import { Calendar as CalendarIcon, PlusCircle, ChevronLeft, ChevronRight, Archive } from 'lucide-react';
 
-import { getLocalDateString } from '../utils/dateUtils';
+import { getLocalDateString, triggerHaptic } from '../utils/dateUtils';
 
 export const CalendarGoalPage: React.FC = () => {
   const { 
@@ -14,6 +14,31 @@ export const CalendarGoalPage: React.FC = () => {
     logDayStatus, removeDayLog, setCycleAnchorOverride, 
     removeCycleAnchorOverride, toggleManualForbiddenDate 
   } = useDaud();
+
+  const handleLog = (date: string, status: any, reason?: any, note?: any) => {
+    triggerHaptic();
+    logDayStatus(date, status, reason, note);
+  };
+
+  const handleRemove = (date: string) => {
+    triggerHaptic();
+    removeDayLog(date);
+  };
+
+  const handleSetAnchor = (date: string, type: any) => {
+    triggerHaptic();
+    setCycleAnchorOverride(date, type);
+  };
+
+  const handleRemoveAnchor = (date: string) => {
+    triggerHaptic();
+    removeCycleAnchorOverride(date);
+  };
+
+  const handleToggleForbidden = (date: string) => {
+    triggerHaptic();
+    toggleManualForbiddenDate(date);
+  };
 
   const [showGoalModal, setShowGoalModal] = useState(false);
   const [editingGoal, setEditingGoal] = useState<any>(null);
@@ -39,6 +64,7 @@ export const CalendarGoalPage: React.FC = () => {
             onClick={() => {
               setEditingGoal(null);
               setShowGoalModal(true);
+              triggerHaptic();
             }}
             className="inline-flex items-center space-x-2 bg-earth-primary hover:bg-earth-primary-hover text-white font-medium px-6 py-3 rounded-xl transition-all duration-200 active:scale-[0.98] shadow-2xs"
           >
@@ -52,6 +78,7 @@ export const CalendarGoalPage: React.FC = () => {
           initialGoal={editingGoal}
           onClose={() => setShowGoalModal(false)}
           onSave={(data) => {
+            triggerHaptic();
             if (editingGoal) updateGoal(data);
             else createGoal(data);
           }}
@@ -71,54 +98,53 @@ export const CalendarGoalPage: React.FC = () => {
   const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
   return (
-    <div className="space-y-6">
-      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-6 border border-earth-border shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold text-earth-primary bg-earth-primary/10 px-3 py-1 rounded-full tabular-nums">Goal Aktif</span>
-          <h2 className="text-2xl font-bold text-earth-text mt-2">{goal.title}</h2>
-          <p className="text-xs text-earth-muted mt-1 tabular-nums">Mulai: {goal.startDate} {goal.endDate ? `s/d ${goal.endDate}` : '(Tanpa batas akhir)'}</p>
+    <div className="flex flex-col h-full space-y-3">
+      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-4 border border-earth-border shadow-2xs flex items-center justify-between gap-4 shrink-0">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold text-earth-text truncate">{goal.title}</h2>
+          <p className="text-[10px] text-earth-muted truncate tabular-nums">Mulai: {goal.startDate} {goal.endDate ? `s/d ${goal.endDate}` : '(Tanpa batas)'}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => { setEditingGoal(goal); setShowGoalModal(true); }} className="bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-medium px-4 py-2 rounded-xl text-xs transition-all duration-200 active:scale-[0.98]">Edit Goal</button>
-          <button onClick={() => { if (confirm('Arsipkan goal ini?')) archiveActiveGoal(); }} className="bg-earth-terracotta-bg hover:bg-earth-terracotta/20 text-earth-terracotta font-medium px-4 py-2 rounded-xl text-xs transition-all duration-200 active:scale-[0.98] flex items-center space-x-1 border border-earth-terracotta/20"><Archive className="w-3.5 h-3.5" /><span>Arsipkan</span></button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button onClick={() => { setEditingGoal(goal); setShowGoalModal(true); triggerHaptic(); }} className="bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-medium px-3 py-1.5 rounded-lg text-[10px] transition-all duration-200">Edit</button>
+          <button onClick={() => { if (confirm('Arsipkan goal ini?')) { triggerHaptic(); archiveActiveGoal(); } }} className="bg-earth-terracotta-bg border border-earth-terracotta/20 text-earth-terracotta font-medium px-3 py-1.5 rounded-lg text-[10px] transition-all duration-200"><Archive className="w-3 h-3" /></button>
         </div>
       </div>
 
-      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-6 border border-earth-border shadow-2xs space-y-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-earth-text tabular-nums">{monthNames[month]} {year}</h3>
-          <div className="flex space-x-2">
-            <button onClick={() => setCurrentDatePointer(new Date(year, month - 1, 1))} className="p-2 border border-earth-border rounded-xl hover:bg-earth-bg text-earth-text transition-all duration-200 active:scale-[0.95]"><ChevronLeft className="w-5 h-5" /></button>
-            <button onClick={() => setCurrentDatePointer(new Date(year, month + 1, 1))} className="p-2 border border-earth-border rounded-xl hover:bg-earth-bg text-earth-text transition-all duration-200 active:scale-[0.95]"><ChevronRight className="w-5 h-5" /></button>
+      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-3 md:p-6 border border-earth-border shadow-2xs flex-1 flex flex-col min-h-0">
+        <div className="flex items-center justify-between mb-3 shrink-0">
+          <h3 className="text-sm md:text-lg font-bold text-earth-text tabular-nums">{monthNames[month]} {year}</h3>
+          <div className="flex space-x-1.5">
+            <button onClick={() => { triggerHaptic(); setCurrentDatePointer(new Date(year, month - 1, 1)); }} className="p-1.5 border border-earth-border rounded-lg hover:bg-earth-bg text-earth-text transition-all duration-200"><ChevronLeft className="w-4 h-4" /></button>
+            <button onClick={() => { triggerHaptic(); setCurrentDatePointer(new Date(year, month + 1, 1)); }} className="p-1.5 border border-earth-border rounded-lg hover:bg-earth-bg text-earth-text transition-all duration-200"><ChevronRight className="w-4 h-4" /></button>
           </div>
         </div>
 
         {/* Legend Bar */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 pb-3 border-b border-earth-border text-[10px] md:text-[11px] text-earth-muted font-medium">
-          <div className="flex items-center space-x-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-earth-primary" />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 pb-2 border-b border-earth-border text-[9px] md:text-[11px] text-earth-muted font-medium shrink-0">
+          <div className="flex items-center space-x-1">
+            <div className="w-2 h-2 rounded-full bg-earth-primary" />
             <span>Selesai</span>
           </div>
-          <div className="flex items-center space-x-1.5">
-            <div className="w-2.5 h-2.5 rounded-full border border-dashed border-earth-primary bg-earth-primary/10" />
+          <div className="flex items-center space-x-1">
+            <div className="w-2 h-2 rounded-full border border-dashed border-earth-primary bg-earth-primary/10" />
             <span>Jadwal</span>
           </div>
-          <div className="flex items-center space-x-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-earth-terracotta-bg border border-earth-terracotta/40" />
+          <div className="flex items-center space-x-1">
+            <div className="w-2 h-2 rounded-full bg-earth-terracotta-bg border border-earth-terracotta/40" />
             <span>Haram</span>
           </div>
-          <div className="flex items-center space-x-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-earth-bg border border-earth-border" />
+          <div className="flex items-center space-x-1">
+            <div className="w-2 h-2 rounded-full bg-earth-bg border border-earth-border" />
             <span>Libur</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 md:gap-2 text-center text-[10px] md:text-xs font-semibold text-earth-muted">
-          <div>Min</div><div>Sen</div><div>Sel</div><div>Rabu</div><div>Kam</div><div>Jum</div><div>Sab</div>
+        <div className="grid grid-cols-7 gap-1 md:gap-2 text-center text-[8px] md:text-xs font-bold uppercase tracking-tighter text-earth-muted mb-1 shrink-0">
+          <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 md:gap-2">
-          {Array.from({ length: startingDayOfWeek }).map((_, i) => <div key={`empty-${i}`} className="min-h-[44px] h-16 md:h-24 bg-earth-bg/50 rounded-lg md:rounded-xl border border-transparent" />)}
+        <div className="flex-1 grid grid-cols-7 grid-rows-[repeat(6,minmax(0,1fr))] gap-1 md:gap-2 min-h-0">
+          {Array.from({ length: startingDayOfWeek }).map((_, i) => <div key={`empty-${i}`} className="bg-earth-bg/30 rounded-lg border border-transparent" />)}
           {Array.from({ length: daysInMonth }).map((_, i) => {
             const dayNum = i + 1;
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
@@ -159,23 +185,24 @@ export const CalendarGoalPage: React.FC = () => {
             }
 
             return (
-              <div key={dateStr} onClick={() => setSelectedDateForModal(dateStr)} className={`min-h-[48px] h-20 md:h-24 p-1.5 md:p-2.5 rounded-lg md:rounded-xl border flex flex-col justify-between cursor-pointer transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 relative overflow-hidden ${bgStyle} ${shapeClass}`}>
+              <div key={dateStr} onClick={() => { triggerHaptic(); setSelectedDateForModal(dateStr); }} className={`p-1 md:p-2 rounded-lg md:rounded-xl border flex flex-col justify-between cursor-pointer transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 relative overflow-hidden ${bgStyle} ${shapeClass}`}>
                 <div className="flex justify-between items-start">
-                  <span className={`font-bold text-xs md:text-sm tabular-nums ${isToday ? 'bg-emerald-700 text-white rounded-full w-5 h-5 md:w-6 md:h-6 flex items-center justify-center -ml-0.5 -mt-0.5 md:-ml-1 md:-mt-1 shadow-sm' : ''}`}>{dayNum}</span>
+                  <span className={`font-bold text-[9px] md:text-sm tabular-nums ${isToday ? 'bg-emerald-700 text-white rounded-full w-3.5 h-3.5 md:w-6 md:h-6 flex items-center justify-center -ml-0.5 -mt-0.5 md:-ml-1 md:-mt-1 shadow-sm' : ''}`}>{dayNum}</span>
                   <div className="flex items-center space-x-1">
-                    {log?.note && <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-amber-500 shadow-xs" title="Ada catatan" />}
-                    <span className={`text-[8px] md:text-[10px] tabular-nums font-semibold ${log?.status === 'COMPLETED' ? 'text-white/80' : 'text-earth-muted/80'}`}>{hijri.day}</span>
+                    {log?.note && <div className="w-0.5 h-0.5 md:w-1.5 md:h-1.5 rounded-full bg-amber-500 shadow-xs" title="Ada catatan" />}
+                    <span className={`text-[6px] md:text-[10px] tabular-nums font-semibold ${log?.status === 'COMPLETED' ? 'text-white/80' : 'text-earth-muted/80'}`}>{hijri.day}</span>
                   </div>
                 </div>
-                <div className="mt-auto"><span className="text-[7px] md:text-[10px] block font-bold uppercase tracking-wider truncate leading-tight opacity-90">{statusLabel}</span>{hasOverride && <span className="absolute bottom-1 right-1 w-1 h-1 md:w-2 md:h-2 rounded-full bg-amber-500" />}</div>
+                <div className="mt-auto overflow-hidden"><span className="text-[5px] md:text-[10px] block font-bold uppercase tracking-widest truncate leading-none opacity-90">{statusLabel}</span>{hasOverride && <span className="absolute bottom-0.5 right-0.5 w-0.5 h-0.5 md:w-2 md:h-2 rounded-full bg-amber-500" />}</div>
               </div>
             );
           })}
+          {Array.from({ length: (startingDayOfWeek + daysInMonth) > 35 ? (42 - (startingDayOfWeek + daysInMonth)) : (35 - (startingDayOfWeek + daysInMonth)) }).map((_, i) => <div key={`next-empty-${i}`} className="bg-earth-bg/10 rounded-lg border border-transparent" />)}
         </div>
       </div>
 
-      <GoalFormModal isOpen={showGoalModal} initialGoal={editingGoal} onClose={() => setShowGoalModal(false)} onSave={(data) => { if (editingGoal) updateGoal(data); else createGoal(data); }} hijriOffset={state.settings.hijriOffset} />
-      {selectedDateForModal && <DayEditModal date={selectedDateForModal} store={state} isOpen={!!selectedDateForModal} onClose={() => setSelectedDateForModal(null)} onLogDay={logDayStatus} onRemoveLog={removeDayLog} onSetAnchorOverride={setCycleAnchorOverride} onRemoveAnchorOverride={removeCycleAnchorOverride} onToggleManualForbidden={toggleManualForbiddenDate} />}
+      <GoalFormModal isOpen={showGoalModal} initialGoal={editingGoal} onClose={() => setShowGoalModal(false)} onSave={(data) => { triggerHaptic(); if (editingGoal) updateGoal(data); else createGoal(data); }} hijriOffset={state.settings.hijriOffset} />
+      {selectedDateForModal && <DayEditModal date={selectedDateForModal} store={state} isOpen={!!selectedDateForModal} onClose={() => setSelectedDateForModal(null)} onLogDay={handleLog} onRemoveLog={handleRemove} onSetAnchorOverride={handleSetAnchor} onRemoveAnchorOverride={handleRemoveAnchor} onToggleManualForbidden={handleToggleForbidden} />}
     </div>
   );
 };

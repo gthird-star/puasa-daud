@@ -62,6 +62,13 @@ export const DaudProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {
       console.error('Failed to save storage state', e);
     }
+
+    // Theme sync
+    const root = window.document.documentElement;
+    const isDark = state.settings.theme === 'dark' || 
+      (state.settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    
+    root.classList.toggle('dark', isDark);
   }, [state]);
 
   const updateSettings = useCallback((newSettings: Partial<AppSettings>) => {

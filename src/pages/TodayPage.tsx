@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useDaud } from '../context/DaudContext';
 import { getDayStatus } from '../utils/scheduleEngine';
 import { toHijri } from '../utils/hijriUtils';
-import { getLocalDateString } from '../utils/dateUtils';
+import { getLocalDateString, triggerHaptic } from '../utils/dateUtils';
 import { Sun, Moon, CheckCircle2, XCircle, AlertTriangle, BookOpen, ChevronDown, ChevronUp, PlusCircle } from 'lucide-react';
 import type { MissedReason } from '../types/daud';
 
@@ -12,6 +12,17 @@ interface TodayPageProps {
 
 export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) => {
   const { state, logDayStatus, removeDayLog } = useDaud();
+
+  const handleLog = (date: string, status: any, reason?: any, note?: any) => {
+    triggerHaptic();
+    logDayStatus(date, status, reason, note);
+  };
+
+  const handleRemove = (date: string) => {
+    triggerHaptic();
+    removeDayLog(date);
+  };
+
   const todayIso = getLocalDateString();
   const hijri = toHijri(todayIso, state.settings.hijriOffset);
 
@@ -24,6 +35,26 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
   const [noteInput, setNoteInput] = useState('');
   const [activeNiatTab, setActiveNiatTab] = useState<'night' | 'day' | 'iftar'>('night');
   const [niatOpen, setNiatOpen] = useState(true);
+
+  const hour = new Date().getHours();
+  const greeting = useMemo(() => {
+    if (hour >= 3 && hour < 5) {
+      return dayStatus === 'SCHEDULED_FAST' 
+        ? "Waktunya sahur & niat untuk Puasa Daud hari ini." 
+        : "Selamat menunaikan ibadah di waktu Subuh.";
+    }
+    if (hour >= 17 && hour <= 18) {
+      if (dayStatus === 'SCHEDULED_FAST' && !todayLog) return "Sebentar lagi waktu berbuka, tetap semangat!";
+      return "Selamat sore, semoga harimu berkah.";
+    }
+    if (hour >= 19) {
+      return tomorrowStatus === 'SCHEDULED_FAST' 
+        ? "Besok jadwal Puasa Daud, siapkan energi." 
+        : "Besok jadwal istirahat, selamat beristirahat.";
+    }
+    if (hour >= 5 && hour < 11) return "Semangat pagi! Jalani hari dengan penuh syukur.";
+    return "Tetap konsisten dalam ibadah sunnah.";
+  }, [hour, dayStatus, todayLog, tomorrowStatus]);
 
   const tomorrowDate = new Date();
   tomorrowDate.setDate(tomorrowDate.getDate() + 1);
@@ -41,76 +72,76 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-6 border border-earth-border shadow-2xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-earth-primary bg-earth-primary/10 px-3 py-1 rounded-full tabular-nums">{formatHijriString(hijri)}</span>
-            <h2 className="text-2xl font-bold text-earth-text mt-2">{formatGregorianString(todayIso)}</h2>
+    <div className="flex flex-col space-y-4 h-full pb-4 md:pb-0 overflow-y-auto no-scrollbar">
+      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-4 border border-earth-border shadow-2xs shrink-0">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-earth-primary bg-earth-primary/10 px-2 py-0.5 rounded-md tabular-nums">{formatHijriString(hijri)}</span>
+            <h2 className="text-lg font-bold text-earth-text mt-1 truncate">{formatGregorianString(todayIso)}</h2>
+            <p className="text-[10px] text-earth-muted font-medium mt-0.5 animate-in fade-in slide-in-from-left-1 duration-500">{greeting}</p>
           </div>
-          <div>
-            {dayStatus === 'SCHEDULED_FAST' && <div className="flex items-center space-x-2 bg-earth-primary text-white px-4 py-2 rounded-xl shadow-2xs"><Sun className="w-5 h-5" /><span className="font-semibold">Jadwal Puasa Daud</span></div>}
-            {dayStatus === 'SCHEDULED_REST' && <div className="flex items-center space-x-2 bg-amber-600 text-white px-4 py-2 rounded-xl shadow-2xs"><Moon className="w-5 h-5" /><span className="font-semibold">Jadwal Berbuka (Istirahat)</span></div>}
-            {(dayStatus === 'FORBIDDEN_SYARIAH' || dayStatus === 'RAMADAN_OBLIGATORY' || dayStatus === 'MANUAL_FORBIDDEN') && <div className="flex items-center space-x-2 bg-earth-terracotta text-white px-4 py-2 rounded-xl shadow-2xs"><AlertTriangle className="w-5 h-5" /><span className="font-semibold">{dayStatus === 'RAMADAN_OBLIGATORY' ? 'Ramadan (Wajib)' : 'Jeda Syariat / Manual'}</span></div>}
+          <div className="shrink-0">
+            {dayStatus === 'SCHEDULED_FAST' && <div className="flex items-center space-x-1.5 bg-earth-primary text-white px-3 py-1.5 rounded-lg shadow-2xs text-xs font-bold"><Sun className="w-3.5 h-3.5" /><span>Puasa</span></div>}
+            {dayStatus === 'SCHEDULED_REST' && <div className="flex items-center space-x-1.5 bg-amber-600 text-white px-3 py-1.5 rounded-lg shadow-2xs text-xs font-bold"><Moon className="w-3.5 h-3.5" /><span>Libur</span></div>}
+            {(dayStatus === 'FORBIDDEN_SYARIAH' || dayStatus === 'RAMADAN_OBLIGATORY' || dayStatus === 'MANUAL_FORBIDDEN') && <div className="flex items-center space-x-1.5 bg-earth-terracotta text-white px-3 py-1.5 rounded-lg shadow-2xs text-xs font-bold"><AlertTriangle className="w-3.5 h-3.5" /><span>Jeda</span></div>}
           </div>
         </div>
       </div>
 
       {activeGoal ? (
-        <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-6 border border-earth-border shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-earth-border pb-3">
-            <h3 className="text-lg font-bold text-earth-text">Quick Check-in Hari Ini</h3>
-            <span className="text-xs text-earth-muted font-medium">Ketuk langsung tombol di bawah untuk mencatat status</span>
+        <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-4 border border-earth-border shadow-2xs space-y-3 shrink-0">
+          <div className="flex items-center justify-between border-b border-earth-border pb-2">
+            <h3 className="text-sm font-bold text-earth-text">Check-in</h3>
+            <span className="text-[10px] text-earth-muted font-medium">Ketuk status</span>
           </div>
 
-          <div className="space-y-4">
+          <div>
             {todayLog ? (
-              <div className={`p-4 rounded-xl border flex items-center justify-between transition-colors ${todayLog.status === 'COMPLETED' ? 'bg-earth-primary/10 border-earth-primary/30 text-earth-text' : 'bg-earth-terracotta-bg border-earth-terracotta/30 text-earth-text'}`}>
-                <div className="flex items-center space-x-3">
-                  {todayLog.status === 'COMPLETED' ? <CheckCircle2 className="w-6 h-6 text-earth-primary" /> : <XCircle className="w-6 h-6 text-earth-terracotta" />}
-                  <div>
-                    <p className="font-semibold">{todayLog.status === 'COMPLETED' ? 'Puasa Hari Ini Selesai (Tercatat)' : `Berhalangan: ${todayLog.reason}`}</p>
-                    {todayLog.note && <p className="text-sm opacity-80">{todayLog.note}</p>}
+              <div className={`p-3 rounded-xl border flex items-center justify-between transition-colors ${todayLog.status === 'COMPLETED' ? 'bg-earth-primary/10 border-earth-primary/30 text-earth-text' : 'bg-earth-terracotta-bg border-earth-terracotta/30 text-earth-text'}`}>
+                <div className="flex items-center space-x-2">
+                  {todayLog.status === 'COMPLETED' ? <CheckCircle2 className="w-5 h-5 text-earth-primary" /> : <XCircle className="w-5 h-5 text-earth-terracotta" />}
+                  <div className="min-w-0">
+                    <p className="font-bold text-xs truncate">{todayLog.status === 'COMPLETED' ? 'Selesai' : todayLog.reason}</p>
+                    {todayLog.note && <p className="text-[10px] opacity-80 truncate">{todayLog.note}</p>}
                   </div>
                 </div>
-                <button onClick={() => removeDayLog(todayIso)} className="text-xs underline font-medium opacity-75 hover:opacity-100 transition-opacity">Ubah Status</button>
+                <button onClick={() => handleRemove(todayIso)} className="text-[10px] underline font-bold opacity-75 hover:opacity-100 shrink-0">Ubah</button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {dayStatus === 'SCHEDULED_FAST' ? (
                   <>
                     <button 
-                      onClick={() => logDayStatus(todayIso, 'COMPLETED')} 
-                      className="bg-earth-primary hover:bg-earth-primary-hover text-white font-medium py-3.5 px-5 rounded-xl flex items-center justify-center space-x-2 shadow-2xs transition-all duration-200 active:scale-[0.98]"
+                      onClick={() => handleLog(todayIso, 'COMPLETED')} 
+                      className="bg-earth-primary hover:bg-earth-primary-hover text-white font-bold py-3 rounded-xl flex items-center justify-center space-x-1.5 shadow-2xs transition-all active:scale-[0.98] text-xs"
                     >
-                      <CheckCircle2 className="w-5 h-5" />
-                      <span>Selesai Puasa</span>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Selesai</span>
                     </button>
                     <button 
-                      onClick={() => setShowMissedModal(true)} 
-                      className="bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-medium py-3.5 px-5 rounded-xl flex items-center justify-center space-x-2 transition-all duration-200 active:scale-[0.98]"
+                      onClick={() => { triggerHaptic(); setShowMissedModal(true); }} 
+                      className="bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-bold py-3 rounded-xl flex items-center justify-center space-x-1.5 transition-all active:scale-[0.98] text-xs"
                     >
-                      <XCircle className="w-5 h-5 text-earth-terracotta" />
-                      <span>Berhalangan / Batal</span>
+                      <XCircle className="w-4 h-4 text-earth-terracotta" />
+                      <span>Batal</span>
                     </button>
                   </>
                 ) : dayStatus === 'SCHEDULED_REST' ? (
                   <>
                     <button 
-                      onClick={() => logDayStatus(todayIso, 'MISSED', 'Lupa / Udzur Lain', 'Dicatat manual berpuasa di hari libur')} 
-                      className="bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-medium py-3.5 px-5 rounded-xl flex items-center justify-center space-x-2 transition-all duration-200 active:scale-[0.98]"
+                      onClick={() => handleLog(todayIso, 'MISSED', 'Lupa / Udzur Lain', 'Dicatat manual berpuasa di hari libur')} 
+                      className="bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-bold py-3 rounded-xl flex items-center justify-center space-x-1.5 transition-all active:scale-[0.98] text-xs"
                     >
-                      <Sun className="w-5 h-5 text-earth-primary" />
-                      <span>Catat Puasa Sunnah (Opsional)</span>
+                      <Sun className="w-4 h-4 text-earth-primary" />
+                      <span>Catat Puasa</span>
                     </button>
-                    <div className="bg-earth-bg border border-earth-border rounded-xl p-3 text-xs text-earth-muted flex items-center justify-center text-center">
-                      Hari ini jadwal istirahat (berbuka). Tidak wajib berpuasa.
+                    <div className="bg-earth-bg/50 border border-earth-border border-dashed rounded-xl flex items-center justify-center text-center p-2">
+                      <span className="text-[10px] text-earth-muted leading-tight">Jadwal istirahat.</span>
                     </div>
                   </>
                 ) : (
-                  <div className="col-span-full bg-earth-terracotta-bg border border-earth-terracotta/30 rounded-xl p-4 text-earth-text text-center text-sm">
-                    <p className="font-semibold">Hari Jeda Syariat / Terlarang Berpuasa</p>
-                    <p className="text-xs opacity-85 mt-0.5">Tidak dijadwalkan untuk berpuasa sunnah pada hari ini.</p>
+                  <div className="col-span-full bg-earth-terracotta-bg/50 border border-earth-terracotta/20 rounded-xl p-3 text-earth-text text-center text-[11px] font-medium leading-tight">
+                    Jeda syariat. Tidak dijadwalkan puasa.
                   </div>
                 )}
               </div>
@@ -118,26 +149,26 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
           </div>
 
           {dayStatus === 'SCHEDULED_REST' && !todayLog && (
-            <div className="pt-2 text-xs flex justify-between items-center text-earth-muted border-t border-earth-border">
-              <span>Pratinjau Jadwal Besok:</span>
-              <span className="font-bold text-earth-text">{tomorrowStatus === 'SCHEDULED_FAST' ? 'Jadwal Puasa ☀️' : 'Jadwal Istirahat 🌙'}</span>
+            <div className="pt-2 text-[10px] flex justify-between items-center text-earth-muted border-t border-earth-border">
+              <span>Besok:</span>
+              <span className="font-bold text-earth-text">{tomorrowStatus === 'SCHEDULED_FAST' ? 'Puasa ☀️' : 'Istirahat 🌙'}</span>
             </div>
           )}
         </div>
       ) : (
-        <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-8 border border-earth-border shadow-2xs text-center space-y-4"><p className="text-earth-muted font-medium">Belum ada Goal Puasa Daud yang aktif.</p><button onClick={onNavigateToCalendar} className="inline-flex items-center space-x-2 bg-earth-primary hover:bg-earth-primary-hover text-white font-medium px-5 py-3 rounded-xl transition-all duration-200 active:scale-[0.98] shadow-2xs"><PlusCircle className="w-5 h-5" /><span>Buat Goal Baru Sekarang</span></button></div>
+        <div className="bg-earth-surface backdrop-blur-xs rounded-2xl p-6 border border-earth-border shadow-2xs text-center space-y-3 shrink-0"><p className="text-earth-muted text-xs font-medium">Belum ada Goal aktif.</p><button onClick={onNavigateToCalendar} className="inline-flex items-center space-x-2 bg-earth-primary text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs"><PlusCircle className="w-4 h-4" /><span>Buat Goal</span></button></div>
       )}
 
-      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl border border-earth-border shadow-2xs overflow-hidden">
-        <div onClick={() => setNiatOpen(!niatOpen)} className="p-4 bg-earth-bg border-b border-earth-border flex items-center justify-between cursor-pointer transition-colors hover:bg-earth-surface"><div className="flex items-center space-x-2 text-earth-text font-bold"><BookOpen className="w-5 h-5 text-earth-primary" /><span>Panduan Niat & Doa Puasa Daud</span></div>{niatOpen ? <ChevronUp className="w-5 h-5 text-earth-muted" /> : <ChevronDown className="w-5 h-5 text-earth-muted" />}</div>
+      <div className="bg-earth-surface backdrop-blur-xs rounded-2xl border border-earth-border shadow-2xs overflow-hidden flex-1 flex flex-col min-h-0">
+        <div onClick={() => { triggerHaptic(); setNiatOpen(!niatOpen); }} className="p-3 bg-earth-bg border-b border-earth-border flex items-center justify-between cursor-pointer shrink-0"><div className="flex items-center space-x-2 text-earth-text font-bold text-sm"><BookOpen className="w-4 h-4 text-earth-primary" /><span>Niat & Doa</span></div>{niatOpen ? <ChevronUp className="w-4 h-4 text-earth-muted" /> : <ChevronDown className="w-4 h-4 text-earth-muted" />}</div>
         {niatOpen && (
-          <div className="p-6 space-y-6">
-            <div className="flex space-x-2 border-b border-earth-border pb-3 overflow-x-auto">
-              {(['night', 'day', 'iftar'] as const).map(tab => <button key={tab} onClick={() => setActiveNiatTab(tab)} className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.95] ${activeNiatTab === tab ? 'bg-earth-primary text-white shadow-2xs' : 'bg-earth-bg border border-earth-border text-earth-muted hover:text-earth-text'}`}>{tab === 'night' ? 'Niat Malam' : tab === 'day' ? 'Niat Siang' : 'Doa Berbuka'}</button>)}
+          <div className="p-4 space-y-4 overflow-y-auto flex-1">
+            <div className="flex space-x-1.5 border-b border-earth-border pb-2 overflow-x-auto no-scrollbar shrink-0">
+              {(['night', 'day', 'iftar'] as const).map(tab => <button key={tab} onClick={() => { triggerHaptic(); setActiveNiatTab(tab); }} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${activeNiatTab === tab ? 'bg-earth-primary text-white' : 'bg-earth-bg text-earth-muted'}`}>{tab === 'night' ? 'Malam' : tab === 'day' ? 'Siang' : 'Berbuka'}</button>)}
             </div>
-            {activeNiatTab === 'night' && <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300"><h4 className="font-bold text-earth-text text-sm">Niat Puasa Sunnah Daud (Malam Hari)</h4><p className="text-right font-arabic text-2xl leading-[2.5] text-earth-text">نَوَيْتُ صَوْمَ دَاوُدَ سُنَّةً لِلّٰهِ تَعَالَى</p><p className="italic text-earth-muted text-sm">"Nawaitu shauma Dāwuda sunnatal lillāhi ta'ālā."</p><p className="text-earth-text text-sm">Artinya: "Saya niat puasa Daud, sunnah karena Allah Ta'ala."</p></div>}
-            {activeNiatTab === 'day' && <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300"><h4 className="font-bold text-earth-text text-sm">Niat Puasa Sunnah Mutlak / Siang Hari</h4><p className="text-right font-arabic text-2xl leading-[2.5] text-earth-text">نَوَيْتُ صَوْمَ هَذَا اليَوْمِ عَنْ أَدَاءِ سُنَّةِ دَاوُدَ لِلّٰهِ تَعَالَى</p><p className="italic text-earth-muted text-sm">"Nawaitu shauma hādzal yaumi 'an adā'i sunnati Dāwuda lillāhi ta'ālā."</p><p className="text-earth-text text-sm">Artinya: "Saya niat puasa hari ini menunaikan sunnah Nabi Daud karena Allah Ta'ala."</p><div className="bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl text-xs text-earth-text"><p className="font-semibold">Syarat Fikih Niat Siang Hari:</p><p>Sah dilakukan sebelum Zuhur dengan syarat belum makan, minum, atau membatalkan puasa sejak fajar.</p></div></div>}
-            {activeNiatTab === 'iftar' && <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300"><h4 className="font-bold text-earth-text text-sm">Doa Berbuka Puasa (Shahih Abu Daud)</h4><p className="text-right font-arabic text-2xl leading-[2.5] text-earth-text">ذَهَبَ الظَّمَأُ وَابتَلَّتِ العُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ</p><p className="italic text-earth-muted text-sm">"Dzahabad zhama'u wabtallatil 'urūqu wa tsabatal ajru insyā'allāh."</p><p className="text-earth-text text-sm">Artinya: "Telah hilang rasa haus, urat-urat telah basah, dan pahala telah tetap insya Allah."</p></div>}
+            {activeNiatTab === 'night' && <div className="space-y-2 animate-in fade-in slide-in-from-bottom-1 duration-300"><h4 className="font-bold text-earth-text text-xs">Puasa Daud (Malam Hari)</h4><p className="text-right font-arabic text-xl leading-relaxed text-earth-text">نَوَيْتُ صَوْمَ دَاوُدَ سُنَّةً لِلّٰهِ تَعَالَى</p><p className="italic text-earth-muted text-[10px]">"Nawaitu shauma Dāwuda sunnatal lillāhi ta'ālā."</p></div>}
+            {activeNiatTab === 'day' && <div className="space-y-2 animate-in fade-in slide-in-from-bottom-1 duration-300"><h4 className="font-bold text-earth-text text-xs">Siang Hari (Mutlak)</h4><p className="text-right font-arabic text-xl leading-relaxed text-earth-text">نَوَيْتُ صَوْمَ هَذَا اليَوْمِ عَنْ أَدَاءِ سُنَّةِ دَاوُدَ لِلّٰهِ تَعَالَى</p><p className="italic text-earth-muted text-[10px]">"Nawaitu shauma hādzal yaumi 'an adā'i sunnati Dāwuda lillāhi ta'ālā."</p></div>}
+            {activeNiatTab === 'iftar' && <div className="space-y-2 animate-in fade-in slide-in-from-bottom-1 duration-300"><h4 className="font-bold text-earth-text text-xs">Doa Berbuka</h4><p className="text-right font-arabic text-xl leading-relaxed text-earth-text">ذَهَبَ الظَّمَأُ وَابتَلَّتِ العُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ</p><p className="italic text-earth-muted text-[10px]">"Dzahabad zhama'u wabtallatil 'urūqu wa tsabatal ajru insyā'allāh."</p></div>}
           </div>
         )}
       </div>
