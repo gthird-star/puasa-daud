@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { GoalPlan } from '../types/daud';
 import { getDayStatus } from '../utils/scheduleEngine';
+import { getLocalDateString } from '../utils/dateUtils';
 import { X, Sparkles } from 'lucide-react';
 
 interface GoalFormModalProps {
@@ -12,7 +13,7 @@ interface GoalFormModalProps {
 }
 
 export const GoalFormModal: React.FC<GoalFormModalProps> = ({ initialGoal, isOpen, onClose, onSave, hijriOffset }) => {
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = getLocalDateString();
 
   const [title, setTitle] = useState(initialGoal?.title || 'Goal Puasa Daud Utama');
   const [startDate, setStartDate] = useState(initialGoal?.startDate || todayIso);
@@ -24,7 +25,7 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({ initialGoal, isOpe
   const handlePresetMonths = (months: number) => {
     const start = new Date(startDate);
     start.setMonth(start.getMonth() + months);
-    setEndDate(start.toISOString().split('T')[0]);
+    setEndDate(getLocalDateString(start));
   };
 
   // Preview calculation
@@ -52,7 +53,7 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({ initialGoal, isOpe
     };
 
     while (curr <= end && previewTotalDays < 365) {
-      const iso = curr.toISOString().split('T')[0];
+      const iso = getLocalDateString(curr);
       const status = getDayStatus(iso, tempGoal, hijriOffset);
       previewTotalDays++;
       if (status === 'SCHEDULED_FAST') previewFastDays++;

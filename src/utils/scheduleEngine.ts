@@ -1,5 +1,6 @@
 import type { GoalPlan, DailyLog } from '../types/daud';
 import { getSyariahStatus } from './hijriUtils';
+import { getLocalDateString } from './dateUtils';
 
 export type DayStatus = 'SCHEDULED_FAST' | 'SCHEDULED_REST' | 'FORBIDDEN_SYARIAH' | 'RAMADAN_OBLIGATORY' | 'MANUAL_FORBIDDEN';
 
@@ -30,7 +31,7 @@ export function getDayStatus(targetDate: string, goal: GoalPlan, hijriOffset: nu
   const end = new Date(targetDate);
 
   while (curr < end) {
-    const iso = curr.toISOString().split('T')[0];
+    const iso = getLocalDateString(curr);
     const s = getSyariahStatus(iso, hijriOffset);
     if (s === 'NORMAL' && !goal.manualForbiddenDates.includes(iso)) {
       validDaysCount++;

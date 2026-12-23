@@ -6,6 +6,8 @@ import { GoalFormModal } from '../components/GoalFormModal';
 import { DayEditModal } from '../components/DayEditModal';
 import { Calendar as CalendarIcon, PlusCircle, ChevronLeft, ChevronRight, Archive } from 'lucide-react';
 
+import { getLocalDateString } from '../utils/dateUtils';
+
 export const CalendarGoalPage: React.FC = () => {
   const { 
     state, createGoal, updateGoal, archiveActiveGoal, 
@@ -19,6 +21,7 @@ export const CalendarGoalPage: React.FC = () => {
   const [currentDatePointer, setCurrentDatePointer] = useState(() => new Date());
   const [selectedDateForModal, setSelectedDateForModal] = useState<string | null>(null);
 
+  const todayIso = getLocalDateString();
   const goal = state.activeGoal;
 
   if (!goal) {
@@ -123,6 +126,7 @@ export const CalendarGoalPage: React.FC = () => {
             const log = state.logs[dateStr];
             const hijri = toHijri(dateStr, state.settings.hijriOffset);
             const hasOverride = !!goal.cycleAnchorOverrides[dateStr];
+            const isToday = dateStr === todayIso;
             
             let bgStyle = 'bg-earth-bg border-earth-border text-earth-text hover:border-earth-primary';
             let statusLabel = '';
@@ -150,10 +154,14 @@ export const CalendarGoalPage: React.FC = () => {
               }
             }
 
+            if (isToday) {
+              shapeClass = `${shapeClass} ring-2 ring-emerald-700 ring-offset-1 z-10`;
+            }
+
             return (
               <div key={dateStr} onClick={() => setSelectedDateForModal(dateStr)} className={`min-h-[44px] h-16 md:h-24 p-1 md:p-2 rounded-lg md:rounded-xl border flex flex-col justify-between cursor-pointer transition-all duration-200 active:scale-[0.98] relative overflow-hidden ${bgStyle} ${shapeClass}`}>
                 <div className="flex justify-between items-start">
-                  <span className="font-bold text-xs md:text-sm tabular-nums">{dayNum}</span>
+                  <span className={`font-bold text-xs md:text-sm tabular-nums ${isToday ? 'bg-emerald-700 text-white rounded-full w-5 h-5 md:w-6 md:h-6 flex items-center justify-center -m-0.5 md:-m-1 shadow-sm' : ''}`}>{dayNum}</span>
                   <div className="flex items-center space-x-1">
                     {log?.note && <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-current opacity-60" title="Ada catatan" />}
                     <span className="text-[8px] md:text-[10px] opacity-80 font-medium tabular-nums">{hijri.day}</span>

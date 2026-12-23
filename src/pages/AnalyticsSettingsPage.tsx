@@ -1,13 +1,14 @@
-import React, { useRef } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { useDaud } from '../context/DaudContext';
 import { calculateAnalytics } from '../utils/analyticsEngine';
 import { toHijri } from '../utils/hijriUtils';
+import { getLocalDateString } from '../utils/dateUtils';
 import { TrendingUp, Download, Upload, Sliders } from 'lucide-react';
 
 export const AnalyticsSettingsPage: React.FC = () => {
   const { state, updateSettings, exportDataJson, importDataJson } = useDaud();
   const analytics = calculateAnalytics(state.activeGoal, state.logs, state.settings.hijriOffset);
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = getLocalDateString();
   const todayHijri = toHijri(todayIso, state.settings.hijriOffset);
 
   const fileInputRef = useRef<HTMLInputElement>(null);

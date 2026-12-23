@@ -1,5 +1,6 @@
 import type { GoalPlan, DailyLog } from '../types/daud';
 import { getDayStatus } from '../utils/scheduleEngine';
+import { getLocalDateString } from '../utils/dateUtils';
 
 export interface AnalyticsResult {
   completedCount: number;
@@ -30,7 +31,7 @@ export function calculateAnalytics(goal: GoalPlan | null, logs: Record<string, D
 
   if (!goal) return empty;
 
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = getLocalDateString();
   const start = new Date(goal.startDate);
   // Evaluate up to end date or today, whichever is later to catch past & current logs fully
   const goalEnd = goal.endDate ? new Date(goal.endDate) : new Date();
@@ -48,9 +49,9 @@ export function calculateAnalytics(goal: GoalPlan | null, logs: Record<string, D
   let bestStreak = 0;
   const missedDaysOfWeekCount: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
 
-  let curr = new Date(start);
+  let curr = new Date(goal.startDate);
   while (curr <= goalEnd) {
-    const iso = curr.toISOString().split('T')[0];
+    const iso = getLocalDateString(curr);
     const status = getDayStatus(iso, goal, hijriOffset);
     const log = logs[iso];
 

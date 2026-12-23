@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { AppStorageState, AppSettings, GoalPlan, DailyLog, LogStatus, MissedReason } from '../types/daud';
+import { getLocalDateString } from '../utils/dateUtils';
 
 const STORAGE_KEY = 'puasa_daud_v1';
 
@@ -14,7 +15,7 @@ const defaultState: AppStorageState = {
   activeGoal: {
     id: 'default-goal',
     title: 'Goal Utama Puasa Daud',
-    startDate: new Date().toISOString().split('T')[0],
+    startDate: getLocalDateString(),
     startWithFasting: true,
     isArchived: false,
     cycleAnchorOverrides: {},
@@ -189,7 +190,7 @@ export const DaudProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `puasa_daud_backup_${new Date().toISOString().split('T')[0]}.json`);
+    downloadAnchor.setAttribute("download", `puasa_daud_backup_${getLocalDateString()}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();

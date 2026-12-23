@@ -72,7 +72,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, childre
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="md:hidden bg-earth-surface/95 backdrop-blur-md border-b border-earth-border sticky top-0 z-45 px-4 py-3.5 flex items-center justify-between shadow-2xs">
+      <header className="md:hidden bg-earth-surface/95 backdrop-blur-md border-b border-earth-border sticky top-0 z-50 px-4 py-3.5 flex items-center justify-between shadow-2xs">
         <div className="flex items-center space-x-2.5">
           <div className="w-8 h-8 rounded-lg bg-earth-primary flex items-center justify-center text-white">
             <Sun className="w-4 h-4" />

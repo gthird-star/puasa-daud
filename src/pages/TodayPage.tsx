@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useDaud } from '../context/DaudContext';
 import { getDayStatus } from '../utils/scheduleEngine';
 import { toHijri } from '../utils/hijriUtils';
+import { getLocalDateString } from '../utils/dateUtils';
 import { Sun, Moon, CheckCircle2, XCircle, AlertTriangle, BookOpen, ChevronDown, ChevronUp, PlusCircle } from 'lucide-react';
 import type { MissedReason } from '../types/daud';
 
@@ -11,7 +12,7 @@ interface TodayPageProps {
 
 export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) => {
   const { state, logDayStatus, removeDayLog } = useDaud();
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = getLocalDateString();
   const hijri = toHijri(todayIso, state.settings.hijriOffset);
 
   const activeGoal = state.activeGoal;
@@ -26,7 +27,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
 
   const tomorrowDate = new Date();
   tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-  const tomorrowIso = tomorrowDate.toISOString().split('T')[0];
+  const tomorrowIso = getLocalDateString(tomorrowDate);
   const tomorrowStatus = activeGoal ? getDayStatus(tomorrowIso, activeGoal, state.settings.hijriOffset) : 'SCHEDULED_REST';
 
   const formatHijriString = (h: { day: number; month: number; year: number }) => {

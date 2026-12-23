@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useDaud } from '../context/DaudContext';
+import { getLocalDateString } from '../utils/dateUtils';
 import { Sun, Moon, Calendar as CalendarIcon, ArrowRight } from 'lucide-react';
 
 interface OnboardingModalProps {
@@ -8,7 +9,7 @@ interface OnboardingModalProps {
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onComplete }) => {
   const [startWithFasting, setStartWithFasting] = useState(true);
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [startDate, setStartDate] = useState(() => getLocalDateString());
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
