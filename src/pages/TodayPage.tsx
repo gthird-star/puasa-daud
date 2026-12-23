@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useDaud } from '../context/DaudContext';
 import { getDayStatus } from '../utils/scheduleEngine';
 import { toHijri } from '../utils/hijriUtils';
