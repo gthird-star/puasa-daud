@@ -9,7 +9,7 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, children }) => {
   return (
-    <div className="h-dvh md:h-screen w-screen bg-earth-bg text-earth-text flex flex-col overflow-hidden md:pl-64">
+    <div className="relative min-h-screen bg-earth-bg text-earth-text flex flex-col pb-24 md:pb-0 md:pl-64">
       {/* Background Pattern Layer */}
       <div 
         className="fixed inset-0 z-0 pointer-events-none bg-repeat bg-[length:360px_auto] opacity-25 dark:opacity-10 dark:invert"
@@ -17,7 +17,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, childre
       />
       
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 bg-earth-surface/90 backdrop-blur-md border-r border-earth-border fixed inset-y-0 left-0 z-20">
+      <aside className="hidden md:flex flex-col w-64 bg-earth-surface/90 backdrop-blur-md border-r border-earth-border fixed inset-y-0 left-0 z-10">
         <div className="p-6 border-b border-earth-border flex items-center space-x-3">
           <div className="w-10 h-10 rounded-xl bg-earth-primary flex items-center justify-center text-white shadow-sm">
             <Sun className="w-6 h-6" />
@@ -71,56 +71,56 @@ export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, childre
         </div>
       </aside>
 
-      {/* Mobile Top Header - Slim One Line */}
-      <header className="md:hidden bg-earth-surface/95 backdrop-blur-md border-b border-earth-border sticky top-0 z-40 px-3 h-12 flex items-center justify-between shadow-2xs shrink-0">
-        <div className="flex items-center space-x-2">
-          <div className="w-7 h-7 rounded-lg bg-earth-primary flex items-center justify-center text-white">
+      {/* Mobile Top Header */}
+      <header className="md:hidden bg-earth-surface/95 backdrop-blur-md border-b border-earth-border sticky top-0 z-50 px-4 py-3.5 flex items-center justify-between shadow-2xs">
+        <div className="flex items-center space-x-2.5">
+          <div className="w-8 h-8 rounded-lg bg-earth-primary flex items-center justify-center text-white">
             <Sun className="w-4 h-4" />
           </div>
-          <span className="font-bold text-sm tracking-tight text-earth-text leading-none">Puasa Daud</span>
+          <div>
+            <span className="font-bold text-sm tracking-tight text-earth-text block leading-tight">Puasa Daud</span>
+            <span className="text-[10px] text-earth-muted block leading-tight">Ibadah Sunnah Konsisten</span>
+          </div>
         </div>
-        <span className="text-[10px] text-earth-muted font-medium bg-earth-bg px-2 py-1 rounded-md border border-earth-border">
-          {currentTab === 'today' ? 'Hari Ini' : currentTab === 'calendar' ? 'Kalender' : 'Pengaturan'}
-        </span>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 min-h-0 overflow-y-auto max-w-4xl w-full mx-auto p-3 md:p-8 relative z-10 animate-in fade-in duration-200">
+      <main className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-8 relative z-10">
         {children}
       </main>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar with Safe Area */}
       <nav 
-        className="md:hidden bg-earth-surface/95 backdrop-blur-md border-t border-earth-border z-40 flex justify-around items-center px-2 py-1.5 shrink-0"
+        className="md:hidden fixed bottom-0 left-0 right-0 bg-earth-surface/95 backdrop-blur-md border-t border-earth-border z-50 flex justify-around items-center px-2 py-1.5"
         style={{ paddingBottom: 'calc(0.375rem + env(safe-area-inset-bottom, 0px))' }}
       >
         <button
           onClick={() => onTabChange('today')}
-          className={`flex flex-col items-center py-1 px-3 rounded-xl text-xs font-medium transition-colors ${
+          className={`flex flex-col items-center py-1.5 px-4 rounded-xl text-xs font-medium transition-colors ${
             currentTab === 'today' ? 'text-earth-primary font-bold' : 'text-earth-muted hover:text-earth-text'
           }`}
         >
-          <Sun className="w-4 h-4 mb-0.5" />
+          <Sun className="w-5 h-5 mb-0.5" />
           <span>Hari Ini</span>
         </button>
 
         <button
           onClick={() => onTabChange('calendar')}
-          className={`flex flex-col items-center py-1 px-3 rounded-xl text-xs font-medium transition-colors ${
+          className={`flex flex-col items-center py-1.5 px-4 rounded-xl text-xs font-medium transition-colors ${
             currentTab === 'calendar' ? 'text-earth-primary font-bold' : 'text-earth-muted hover:text-earth-text'
           }`}
         >
-          <Calendar className="w-4 h-4 mb-0.5" />
+          <Calendar className="w-5 h-5 mb-0.5" />
           <span>Kalender</span>
         </button>
 
         <button
           onClick={() => onTabChange('settings')}
-          className={`flex flex-col items-center py-1 px-3 rounded-xl text-xs font-medium transition-colors ${
+          className={`flex flex-col items-center py-1.5 px-4 rounded-xl text-xs font-medium transition-colors ${
             currentTab === 'settings' ? 'text-earth-primary font-bold' : 'text-earth-muted hover:text-earth-text'
           }`}
         >
-          <SettingsIcon className="w-4 h-4 mb-0.5" />
+          <SettingsIcon className="w-5 h-5 mb-0.5" />
           <span>Pengaturan</span>
         </button>
       </nav>

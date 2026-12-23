@@ -16,13 +16,13 @@
   }
 
   .dark {
-    --bg-main: #181A18;
-    --surface: #222522;
+    --bg-main: #141614;
+    --surface: #1E221E;
     --surface-border: #2D332D;
     --primary: #4A6B53;
     --primary-hover: #577D62;
-    --text-main: #E8E6E1;
-    --text-muted: #A3A8A1;
+    --text-main: #EFECE6;
+    --text-muted: #9E988F;
     --accent-terracotta: #C96D53;
     --terracotta-bg: #2B1D19;
   }

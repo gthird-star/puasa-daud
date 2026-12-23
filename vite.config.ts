@@ -8,29 +8,34 @@ export default defineConfig(({ command }) => ({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons.svg', 'bg-pattern.svg'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg', 'bg-pattern.svg'],
       manifest: {
         name: 'Puasa Daud',
         short_name: 'Puasa Daud',
         description: 'Aplikasi manajemen ibadah Puasa Daud',
-        theme_color: '#4A6B53',
-        background_color: '#FBF9F4',
+        theme_color: '#059669',
+        background_color: '#F8FAFC',
         display: 'standalone',
         icons: [
           {
-            src: 'pwa-512x512.svg',
-            sizes: '512x512',
-            type: 'image/svg+xml'
+            src: 'pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png'
           },
           {
-            src: 'pwa-512x512.svg',
+            src: 'pwa-512x512.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png'
+          },
+          {
+            src: 'pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
             purpose: 'any maskable'
           }
         ]
       }
     })
   ],
-  base: '/puasa-daud/',
+  base: command === 'serve' ? '/' : '/puasa-daud/',
 }))
