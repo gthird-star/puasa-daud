@@ -23,6 +23,16 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
     removeDayLog(date);
   };
 
+  const formatHijriString = (h: { day: number; month: number; year: number }) => {
+    const months = ['', 'Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Sya\'ban', 'Ramadan', 'Syawal', 'Dzulkaidah', 'Dzulhijjah'];
+    return `${h.day} ${months[h.month] || ''} ${h.year} H`;
+  };
+
+  const formatGregorianString = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  };
+
   const todayIso = getLocalDateString();
   const hijri = toHijri(todayIso, state.settings.hijriOffset);
 
@@ -30,11 +40,10 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
   const dayStatus = activeGoal ? getDayStatus(todayIso, activeGoal, state.settings.hijriOffset) : 'SCHEDULED_REST';
   const todayLog = state.logs[todayIso];
 
-  const [showMissedModal, setShowMissedModal] = useState(false);
-  const [selectedReason, setSelectedReason] = useState<MissedReason>('Sakit');
-  const [noteInput, setNoteInput] = useState('');
-  const [activeNiatTab, setActiveNiatTab] = useState<'night' | 'day' | 'iftar'>('night');
-  const [niatOpen, setNiatOpen] = useState(true);
+  const tomorrowDate = new Date();
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+  const tomorrowIso = getLocalDateString(tomorrowDate);
+  const tomorrowStatus = activeGoal ? getDayStatus(tomorrowIso, activeGoal, state.settings.hijriOffset) : 'SCHEDULED_REST';
 
   const hour = new Date().getHours();
   const greeting = useMemo(() => {
@@ -56,20 +65,11 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
     return "Tetap konsisten dalam ibadah sunnah.";
   }, [hour, dayStatus, todayLog, tomorrowStatus]);
 
-  const tomorrowDate = new Date();
-  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-  const tomorrowIso = getLocalDateString(tomorrowDate);
-  const tomorrowStatus = activeGoal ? getDayStatus(tomorrowIso, activeGoal, state.settings.hijriOffset) : 'SCHEDULED_REST';
-
-  const formatHijriString = (h: { day: number; month: number; year: number }) => {
-    const months = ['', 'Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Sya\'ban', 'Ramadan', 'Syawal', 'Dzulkaidah', 'Dzulhijjah'];
-    return `${h.day} ${months[h.month] || ''} ${h.year} H`;
-  };
-
-  const formatGregorianString = (iso: string) => {
-    const d = new Date(iso);
-    return d.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  };
+  const [showMissedModal, setShowMissedModal] = useState(false);
+  const [selectedReason, setSelectedReason] = useState<MissedReason>('Sakit');
+  const [noteInput, setNoteInput] = useState('');
+  const [activeNiatTab, setActiveNiatTab] = useState<'night' | 'day' | 'iftar'>('night');
+  const [niatOpen, setNiatOpen] = useState(true);
 
   return (
     <div className="flex flex-col space-y-4 h-full pb-4 md:pb-0 overflow-y-auto no-scrollbar">
@@ -172,17 +172,6 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigateToCalendar }) =>
           </div>
         )}
       </div>
-
-      {showMissedModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-earth-surface rounded-2xl max-md:w-full max-w-md p-6 space-y-4 shadow-2xl border border-earth-border animate-in zoom-in-95 duration-200">
-            <h3 className="text-lg font-bold text-earth-text">Catat Alasan Berhalangan</h3>
-            <div className="space-y-2">{(['Sakit', 'Safar', 'Haid / Halangan', 'Lupa / Udzur Lain'] as MissedReason[]).map(reason => <label key={reason} className="flex items-center space-x-3 p-3 border border-earth-border rounded-xl cursor-pointer hover:bg-earth-bg transition-colors"><input type="radio" name="missedReason" checked={selectedReason === reason} onChange={() => setSelectedReason(reason)} className="text-earth-primary focus:ring-earth-primary bg-transparent" /><span className="font-medium text-earth-text text-sm">{reason}</span></label>)}</div>
-            <textarea value={noteInput} onChange={e => setNoteInput(e.target.value)} placeholder="Catatan tambahan (opsional)..." className="w-full border border-earth-border bg-earth-bg rounded-xl p-3 text-sm focus:ring-2 focus:ring-earth-primary outline-none transition-all text-earth-text" rows={2} />
-            <div className="flex space-x-3 pt-2"><button onClick={() => setShowMissedModal(false)} className="flex-1 bg-earth-bg hover:bg-earth-surface border border-earth-border text-earth-text font-medium py-2.5 rounded-xl text-sm transition-all duration-200 active:scale-[0.98]">Batal</button><button onClick={() => { logDayStatus(todayIso, 'MISSED', selectedReason, noteInput); setShowMissedModal(false); setNoteInput(''); }} className="flex-1 bg-earth-primary hover:bg-earth-primary-hover text-white font-medium py-2.5 rounded-xl text-sm shadow-2xs transition-all duration-200 active:scale-[0.98]">Simpan</button></div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
