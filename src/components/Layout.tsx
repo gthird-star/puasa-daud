@@ -9,10 +9,10 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ currentTab, onTabChange, children }) => {
   return (
-    <div className="relative min-h-screen bg-earth-bg text-earth-text flex flex-col pb-24 md:pb-0 md:pl-64">
+    <div className="relative min-h-screen bg-earth-bg text-earth-text flex flex-col pb-24 md:pb-0 md:pl-64 overflow-x-hidden">
       {/* Background Pattern Layer */}
       <div 
-        className="fixed inset-0 z-0 pointer-events-none bg-repeat bg-[length:360px_auto] opacity-25 dark:opacity-10 dark:invert"
+        className="fixed inset-0 z-0 pointer-events-none bg-repeat bg-[length:min(360px,100%)_auto] opacity-25 dark:opacity-10 dark:invert"
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}bg-pattern.svg)` }}
       />
       
