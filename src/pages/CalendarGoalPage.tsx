@@ -114,7 +114,7 @@ export const CalendarGoalPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-7 gap-1 md:gap-2 text-center text-[10px] md:text-xs font-semibold text-earth-muted">
-          <div>Min</div><div>Sen</div><div>Sel</div><div>Rabu</div><div>Kam</div><div>Jum</div><div>Sab</div>
+          <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
         </div>
 
         <div className="grid grid-cols-7 gap-1.5 md:gap-2">
